@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard — QuizCraft{% endblock %}
+{% block body_class %}dashboard-page{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+  <div class="container">
+    <header class="dash-head">
+      <div>
+        <span class="eyebrow">Administrator dashboard</span>
+        <h1>Platform overview</h1>
+        <p>Manage accounts, approve teachers and keep an eye on QuizCraft.</p>
+      </div>
+      <div class="dash-actions">
+        <span class="badge badge-role">{{ user.role_label }}</span>
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.teachers') }}">Review teachers</a>
+      </div>
+    </header>
+
+    <nav class="dash-tabs" aria-label="Admin sections">
+      <a class="dash-tab is-active" href="{{ url_for('admin.dashboard') }}">Overview</a>
+      <a class="dash-tab" href="{{ url_for('admin.teachers') }}">Teachers</a>
+    </nav>
+
+    <div class="stat-grid">
+      <article class="stat-card">
+        <span class="stat-label">Registered students</span>
+        <strong class="stat-value">{{ student_count }}</strong>
+        <span class="stat-hint">Active and inactive accounts</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Registered teachers</span>
+        <strong class="stat-value">{{ teacher_count }}</strong>
+        <span class="stat-hint">{{ active_teacher_count }} currently approved</span>
+      </article>
+      <article class="stat-card stat-card-accent">
+        <span class="stat-label">Pending approvals</span>
+        <strong class="stat-value">{{ pending_count }}</strong>
+        <span class="stat-hint">Waiting for your review</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Quiz attempts</span>
+        <strong class="stat-value">0</strong>
+        <span class="stat-hint">Tracking starts in Phase 6</span>
+      </article>
+    </div>
+
+    <article class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Pending teacher applications</h2>
+          <p class="panel-sub">Newest applications appear here for approval.</p>
+        </div>
+        <a class="text-link" href="{{ url_for('admin.teachers') }}">View all <span aria-hidden="true">→</span></a>
+      </div>
+
+      {% if pending_teachers %}
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Subject</th>
+                <th>Applied</th>
+                <th class="cell-actions">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for teacher in pending_teachers %}
+                <tr>
+                  <td>
+                    <span class="user-cell">
+                      <span class="avatar">{{ teacher.initials }}</span>
+                      <span>{{ teacher.name }}</span>
+                    </span>
+                  </td>
+                  <td>{{ teacher.email }}</td>
+                  <td>{{ teacher.teacher_profile.subject if teacher.teacher_profile and teacher.teacher_profile.subject else "—" }}</td>
+                  <td>{{ teacher.created_at.strftime("%d %b %Y") }}</td>
+                  <td class="cell-actions">
+                    <form method="post" action="{{ url_for('admin.approve_teacher', user_id=teacher.id) }}" class="inline-form">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button class="btn btn-primary btn-xs" type="submit">Approve</button>
+                    </form>
+                    <form method="post" action="{{ url_for('admin.reject_teacher', user_id=teacher.id) }}" class="inline-form reject-form">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <input class="input input-xs" type="text" name="reason" maxlength="500" placeholder="Reason (optional)">
+                      <button class="btn btn-danger-ghost btn-xs" type="submit">Reject</button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <span class="empty-icon" aria-hidden="true">✓</span>
+          <h3>No pending applications</h3>
+          <p>Every teacher application has been reviewed. New requests will appear here.</p>
+        </div>
+      {% endif %}
+    </article>
+
+    <div class="dash-security-note">
+      <span aria-hidden="true">✓</span>
+      Administrator routes are protected by role checks on the server. Students and
+      teachers cannot open this dashboard by changing the URL.
+    </div>
+  </div>
+</section>
+{% endblock %}

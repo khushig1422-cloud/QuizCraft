@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}SkillForge result — QuizCraft{% endblock %}
+{% block body_class %}dashboard-page skillforge-page{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+  <div class="container">
+    <header class="dash-head">
+      <div>
+        <span class="eyebrow">SkillForge result</span>
+        <h1>{{ attempt.subject_name }}{% if not attempt.is_daily %} · {{ attempt.level_name }}{% endif %}</h1>
+        <p>
+          {% if attempt.topic %}Topic: {{ attempt.topic }} · {% endif %}
+          Completed {{ attempt.completed_at.strftime("%d %b %Y at %H:%M") }}.
+        </p>
+      </div>
+      <div class="dash-actions">
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('skillforge.history') }}">Practice history</a>
+        {% if attempt.is_daily %}
+          <a class="btn btn-primary btn-sm" href="{{ url_for('skillforge.daily') }}">New daily set</a>
+        {% else %}
+          <a class="btn btn-primary btn-sm" href="{{ url_for('skillforge.practice', subject_slug=attempt.subject_slug, level_slug=attempt.level_slug) }}">Practise again</a>
+        {% endif %}
+      </div>
+    </header>
+
+    {% include "student/_nav.html" %}
+    {% include "skillforge/_nav.html" %}
+
+    <div class="sf-result-summary">
+      <article class="panel sf-result-score">
+        <span class="stat-label">Your score</span>
+        <strong class="result-score">{{ attempt.score }}<span>/{{ attempt.total_questions }}</span></strong>
+        <span class="badge {{ 'badge-success' if attempt.percentage >= 60 else 'badge-warning' }}">
+          {{ attempt.percentage }}%
+        </span>
+      </article>
+      <article class="panel sf-result-card">
+        <h2>{{ "Strong work" if attempt.percentage >= 80 else ("Keep building" if attempt.percentage >= 50 else "Review and retry") }}</h2>
+        <p>
+          {% if attempt.percentage >= 80 %}
+            You answered most questions correctly. Review the explanations below,
+            then try a harder level or a new topic.
+          {% elif attempt.percentage >= 50 %}
+            You are making progress. The explanations below show exactly where to
+            focus next.
+          {% else %}
+            Read each explanation carefully, then use the topic filter to practise
+            the area you found toughest.
+          {% endif %}
+        </p>
+        <div class="sf-progress sf-progress-lg">
+          <span class="sf-progress-fill" data-progress="{{ attempt.percentage }}"></span>
+        </div>
+      </article>
+    </div>
+
+    <div class="sf-answer-list">
+      {% for answer in attempt.answers %}
+        <article class="sf-answer-card {{ 'is-correct' if answer.is_correct else 'is-wrong' }}">
+          <div class="sf-answer-head">
+            <span class="sf-question-number">Question {{ loop.index }}</span>
+            <span class="badge {{ 'badge-success' if answer.is_correct else 'badge-danger' }}">
+              {{ "Correct" if answer.is_correct else "Review" }}
+            </span>
+          </div>
+          <h2>{{ answer.question_prompt }}</h2>
+
+          <ul class="sf-answer-options">
+            {% for letter, text in answer.option_items %}
+              <li class="
+                {% if letter == answer.correct_option %}is-correct{% endif %}
+                {% if letter == answer.selected_option and not answer.is_correct %}is-wrong{% endif %}
+              ">
+                <span class="sf-option-letter">{{ letter }}</span>
+                <span>{{ text }}</span>
+                <span class="sf-answer-tag">
+                  {% if letter == answer.correct_option %}Correct answer{% endif %}
+                  {% if letter == answer.selected_option %} · Your answer{% endif %}
+                </span>
+              </li>
+            {% endfor %}
+          </ul>
+
+          {% if not answer.is_correct and not answer.selected_option %}
+            <p class="sf-muted">No answer was selected for this question.</p>
+          {% endif %}
+
+          <div class="sf-explanation">
+            <strong>Explanation</strong>
+            <p>{{ answer.explanation }}</p>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+
+    <div class="dash-security-note sf-security-note">
+      <span aria-hidden="true">✓</span>
+      This result is saved in SkillForge only. It does not appear in classroom
+      quiz history or the classroom leaderboard.
+    </div>
+  </div>
+</section>
+{% endblock %}

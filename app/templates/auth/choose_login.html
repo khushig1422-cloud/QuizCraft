@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Log in — QuizCraft{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+  <div class="container auth-chooser">
+    <div class="section-head">
+      <span class="eyebrow">Welcome back</span>
+      <h1>Choose your login</h1>
+      <p>Each role has its own secure portal and dashboard.</p>
+    </div>
+
+    <div class="role-choices">
+      <a class="role-choice" href="{{ url_for('auth.student_login') }}">
+        <span class="role-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10 12 5 2 10l10 5 10-5Z"></path>
+            <path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"></path>
+          </svg>
+        </span>
+        <h2>Student</h2>
+        <p>Take quizzes, join classrooms and track your progress.</p>
+        <span class="role-choice-link">Student login <span aria-hidden="true">→</span></span>
+      </a>
+
+      <a class="role-choice" href="{{ url_for('auth.teacher_login') }}">
+        <span class="role-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"></path>
+            <path d="M9 7h7M9 11h7"></path>
+          </svg>
+        </span>
+        <h2>Teacher</h2>
+        <p>Manage classrooms, build quizzes and review class results.</p>
+        <span class="role-choice-link">Teacher login <span aria-hidden="true">→</span></span>
+      </a>
+
+      <a class="role-choice" href="{{ url_for('auth.admin_login') }}">
+        <span class="role-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2 4 6v6c0 5 3.4 9.3 8 10 4.6-.7 8-5 8-10V6l-8-4Z"></path>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+        </span>
+        <h2>Administrator</h2>
+        <p>Approve teachers and manage the entire platform.</p>
+        <span class="role-choice-link">Admin login <span aria-hidden="true">→</span></span>
+      </a>
+    </div>
+
+    <p class="auth-chooser-foot">
+      New to QuizCraft? <a href="{{ url_for('auth.signup') }}">Create an account</a>
+    </p>
+  </div>
+</section>
+{% endblock %}

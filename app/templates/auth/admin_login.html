@@ -1,0 +1,55 @@
+{% extends "auth/_auth_base.html" %}
+{% from "auth/_form_fields.html" import field %}
+
+{% block title %}Administrator login — QuizCraft{% endblock %}
+
+{% block auth_aside %}
+  <span class="eyebrow">Restricted area</span>
+  <h2>Platform administration.</h2>
+  <p>
+    This portal is reserved for QuizCraft administrators. There is no public admin
+    signup — accounts are created through a secure server-side setup command.
+  </p>
+  <ul class="tick-list tick-list-lg">
+    <li>Approve or reject teacher applications</li>
+    <li>Manage student and teacher accounts</li>
+    <li>Oversee quizzes, categories and reports</li>
+  </ul>
+  <div class="auth-aside-note auth-aside-note-danger">
+    <strong>Authorised access only</strong>
+    <span>All administrator routes are protected on the server.</span>
+  </div>
+{% endblock %}
+
+{% block auth_kicker %}Administrator login{% endblock %}
+{% block auth_heading %}Administrator sign in{% endblock %}
+{% block auth_sub %}Use the credentials created by the platform owner.{% endblock %}
+
+{% block auth_content %}
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    <input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
+
+    {{ field(form.email, placeholder="admin@quizcraft.local", autocomplete="email") }}
+    {{ field(form.password, placeholder="Your password", autocomplete="current-password") }}
+
+    <label class="checkbox-row">
+      {{ form.remember() }}
+      <span>{{ form.remember.label.text }}</span>
+    </label>
+
+    {{ form.submit(class="btn btn-primary btn-block btn-lg") }}
+  </form>
+
+  {% if admin_exists is false and config.DEBUG %}
+    <div class="auth-note auth-note-warning">
+      <strong>First-time setup</strong>
+      <p>No administrator account exists yet. Create one from the project terminal:</p>
+      <code>.\.venv\Scripts\python.exe -m flask --app run.py create-admin</code>
+    </div>
+  {% endif %}
+
+  <div class="auth-switch">
+    <p>Not an administrator? <a href="{{ url_for('auth.login') }}">Go to the login chooser</a></p>
+  </div>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Join {{ classroom.name }} — QuizCraft{% endblock %}
+{% block body_class %}dashboard-page{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+  <div class="container invite-container">
+    <header class="dash-head">
+      <div>
+        <span class="eyebrow">Classroom invitation</span>
+        <h1>{{ classroom.name }}</h1>
+        <p>
+          {{ classroom.subject or "General" }}
+          {% if classroom.grade_level %}· {{ classroom.grade_level }}{% endif %}
+          · Taught by {{ classroom.teacher.name }}
+        </p>
+      </div>
+      <div class="dash-actions">
+        <span class="badge badge-purple">Code {{ classroom.code }}</span>
+      </div>
+    </header>
+
+    <div class="dash-grid">
+      <article class="panel">
+        <div class="panel-head">
+          <h2>About this classroom</h2>
+          <span class="badge badge-success">Invitation</span>
+        </div>
+
+        {% if classroom.description %}
+          <p class="invite-description">{{ classroom.description }}</p>
+        {% else %}
+          <p class="invite-description">
+            Your teacher has invited you to join this classroom on QuizCraft.
+          </p>
+        {% endif %}
+
+        <dl class="detail-list">
+          <div><dt>Subject</dt><dd>{{ classroom.subject or "Not set" }}</dd></div>
+          <div><dt>Grade / level</dt><dd>{{ classroom.grade_level or "Not set" }}</dd></div>
+          <div><dt>Quizzes</dt><dd>{{ classroom.quiz_count }}</dd></div>
+          <div><dt>Students joined</dt><dd>{{ classroom.student_count }}</dd></div>
+        </dl>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <h2>Join the class</h2>
+          {% if already_member %}
+            <span class="badge badge-success">Joined</span>
+          {% endif %}
+        </div>
+
+        {% if current_user.is_authenticated %}
+          {% if current_user.is_student %}
+            {% if already_member %}
+              <p class="invite-description">
+                You are already a member of {{ classroom.name }}.
+              </p>
+              <a class="btn btn-primary" href="{{ url_for('student.dashboard') }}">
+                Go to student dashboard
+              </a>
+            {% else %}
+              <p class="invite-description">
+                You are logged in as {{ current_user.name }}. Join to see this
+                classroom on your dashboard.
+              </p>
+              <form method="post" action="{{ url_for('student.join_classroom', code=classroom.code) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-primary" type="submit">Join {{ classroom.name }}</button>
+              </form>
+            {% endif %}
+          {% else %}
+            <p class="invite-description">
+              You are logged in as a {{ current_user.role_label|lower }}. Classroom
+              invitations can only be accepted by student accounts.
+            </p>
+            <a class="btn btn-ghost" href="{{ url_for('public.home') }}">Back to home</a>
+          {% endif %}
+        {% else %}
+          <p class="invite-description">
+            Log in with your student account (or create one) to join this classroom.
+          </p>
+          <div class="invite-actions">
+            <a
+              class="btn btn-primary"
+              href="{{ url_for('auth.login', next=request.full_path) }}"
+            >Log in to join</a>
+            <a class="btn btn-ghost" href="{{ url_for('auth.signup') }}">Create a student account</a>
+          </div>
+        {% endif %}
+      </article>
+    </div>
+
+    <div class="dash-security-note">
+      <span aria-hidden="true">✓</span>
+      Joining links classrooms to your own student account. Your teacher can see
+      that you joined, but cannot access your login details.
+    </div>
+  </div>
+</section>
+{% endblock %}

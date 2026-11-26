@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}{{ quiz.title }} — QuizCraft{% endblock %}
+{% block body_class %}dashboard-page{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+  <div class="container">
+    <header class="dash-head">
+      <div>
+        <span class="eyebrow">
+          <a href="{{ url_for('teacher.classroom_detail', classroom_id=quiz.classroom.id) }}">
+            {{ quiz.classroom.name }}
+          </a>
+          · Quiz
+        </span>
+        <h1>{{ quiz.title }}</h1>
+        <p>
+          {{ questions|length }} question{{ "" if questions|length == 1 else "s" }}
+          · {{ quiz.classroom.code }}
+          {% if quiz.time_limit_minutes %}· {{ quiz.time_limit_minutes }} minute limit{% endif %}
+        </p>
+      </div>
+      <div class="dash-actions">
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('teacher.quizzes') }}">All quizzes</a>
+        <a class="btn btn-primary btn-sm" href="{{ url_for('teacher.question_new', quiz_id=quiz.id) }}">
+          Add question
+        </a>
+      </div>
+    </header>
+
+    {% include "teacher/_nav.html" %}
+
+    {% if quiz.description %}
+      <article class="panel classroom-intro">
+        <p>{{ quiz.description }}</p>
+      </article>
+    {% endif %}
+
+    {% if questions %}
+      <div class="question-list">
+        {% for question in questions %}
+          <article class="panel question-card">
+            <div class="question-head">
+              <span class="question-number">Q{{ loop.index }}</span>
+              <span class="badge badge-success">Correct: {{ question.correct_label }}</span>
+            </div>
+            <h2 class="question-prompt">{{ question.prompt }}</h2>
+
+            <ul class="option-list">
+              {% for option in question.options %}
+                <li class="option-row {% if option.is_correct %}is-correct{% endif %}">
+                  <span class="option-label">{{ option.label }}</span>
+                  <span class="option-text">{{ option.text }}</span>
+                  {% if option.is_correct %}
+                    <span class="option-tick" aria-label="Correct answer">✓</span>
+                  {% endif %}
+                </li>
+              {% endfor %}
+            </ul>
+
+            {% if question.explanation %}
+              <p class="question-explanation">
+                <strong>Explanation:</strong> {{ question.explanation }}
+              </p>
+            {% endif %}
+          </article>
+        {% endfor %}
+      </div>
+
+      <div class="question-footer">
+        <a class="btn btn-primary" href="{{ url_for('teacher.question_new', quiz_id=quiz.id) }}">
+          Add another question
+        </a>
+      </div>
+    {% else %}
+      <article class="panel">
+        <div class="empty-state">
+          <span class="empty-icon" aria-hidden="true">?</span>
+          <h3>No questions yet</h3>
+          <p>Add your first four-option multiple-choice question to this quiz.</p>
+          <a class="btn btn-primary" href="{{ url_for('teacher.question_new', quiz_id=quiz.id) }}">
+            Add your first question
+          </a>
+        </div>
+      </article>
+    {% endif %}
+
+    <div class="dash-security-note">
+      <span aria-hidden="true">✓</span>
+      This quiz belongs to your teacher account. Every question you save here is
+      stored in the QuizCraft database and is only visible to you.
+    </div>
+  </div>
+</section>
+{% endblock %}

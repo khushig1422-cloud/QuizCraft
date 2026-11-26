@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}403 — Access denied | QuizCraft{% endblock %}
+
+{% block content %}
+<section class="error-page">
+  <div class="container error-inner">
+    <span class="error-code">403</span>
+    <h1>You don't have access to this page</h1>
+    <p>
+      This area belongs to a different role or to another account. If you think
+      this is a mistake, log in with the correct account or contact support.
+    </p>
+    <div class="error-actions">
+      <a class="btn btn-primary" href="{{ url_for('public.home') }}">Back to home</a>
+      <a class="btn btn-ghost" href="{{ url_for('public.contact') }}">Contact support</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

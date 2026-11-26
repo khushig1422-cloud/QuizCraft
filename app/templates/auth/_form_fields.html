@@ -1,0 +1,13 @@
+{% macro field(input, placeholder="", autocomplete="") %}
+  <div class="field">
+    {{ input.label(class="field-label") }}
+    {{ input(
+      class="input" ~ (" is-invalid" if input.errors else ""),
+      placeholder=placeholder,
+      autocomplete=autocomplete
+    ) }}
+    {% for error in input.errors %}
+      <p class="field-error">{{ error }}</p>
+    {% endfor %}
+  </div>
+{% endmacro %}

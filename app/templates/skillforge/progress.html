@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}SkillForge progress — QuizCraft{% endblock %}
+{% block body_class %}dashboard-page skillforge-page{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+  <div class="container">
+    <header class="dash-head">
+      <div>
+        <span class="eyebrow">SkillForge practice</span>
+        <h1>Your progress</h1>
+        <p>Subject-wise accuracy, level breakdown and your practice streak — all from SkillForge attempts.</p>
+      </div>
+      <div class="dash-actions">
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('skillforge.history') }}">History</a>
+        <a class="btn btn-primary btn-sm" href="{{ url_for('skillforge.index') }}">Keep practising</a>
+      </div>
+    </header>
+
+    {% include "student/_nav.html" %}
+    {% include "skillforge/_nav.html" %}
+
+    <div class="stat-grid sf-stat-grid">
+      <article class="stat-card">
+        <span class="stat-label">Practice attempts</span>
+        <strong class="stat-value">{{ stats.attempts }}</strong>
+        <span class="stat-hint">All SkillForge sessions</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Average accuracy</span>
+        <strong class="stat-value">{{ stats.average ~ "%" if stats.average is not none else "—" }}</strong>
+        <span class="stat-hint">Best {{ stats.best ~ "%" if stats.best is not none else "—" }}</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Questions answered</span>
+        <strong class="stat-value">{{ stats.questions_answered }}</strong>
+        <span class="stat-hint">{{ stats.correct_answers }} correct</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Daily streak</span>
+        <strong class="stat-value">{{ stats.streak }}</strong>
+        <span class="stat-hint">Consecutive practice days</span>
+      </article>
+    </div>
+
+    <article class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Subject-wise performance</h2>
+          <p class="panel-sub">Only subjects you have practised appear here.</p>
+        </div>
+        <span class="badge badge-cyan">{{ subjects|length }} subject{{ "" if subjects|length == 1 else "s" }}</span>
+      </div>
+
+      {% if subjects %}
+        <div class="sf-performance-grid">
+          {% for subject in subjects %}
+            <a class="sf-performance-card" href="{{ url_for('skillforge.subject', subject_slug=subject.subject_slug) }}">
+              <div class="sf-performance-head">
+                <strong>{{ subject.subject_name }}</strong>
+                <span>{{ subject.accuracy }}%</span>
+              </div>
+              <div class="sf-progress">
+                <span class="sf-progress-fill" data-progress="{{ subject.accuracy }}"></span>
+              </div>
+              <span class="sf-muted">
+                {{ subject.attempts }} attempt{{ "" if subject.attempts == 1 else "s" }}
+                · {{ subject.correct }} / {{ subject.total }} correct
+              </span>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state empty-state-compact">
+          <h3>No subject data yet</h3>
+          <p>Complete a practice set to start building subject-wise progress.</p>
+          <a class="btn btn-primary btn-sm" href="{{ url_for('skillforge.index') }}">Choose a subject</a>
+        </div>
+      {% endif %}
+    </article>
+
+    <article class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Level breakdown</h2>
+          <p class="panel-sub">Accuracy for each subject and level you have tried.</p>
+        </div>
+      </div>
+
+      {% if levels %}
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Subject</th>
+                <th scope="col">Level</th>
+                <th scope="col">Attempts</th>
+                <th scope="col">Correct</th>
+                <th scope="col">Accuracy</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in levels %}
+                <tr>
+                  <td>{{ item.subject_name }}</td>
+                  <td>{{ item.level_name }}</td>
+                  <td>{{ item.attempts }}</td>
+                  <td>{{ item.correct }} / {{ item.total }}</td>
+                  <td>
+                    <span class="badge {{ 'badge-success' if item.accuracy >= 60 else 'badge-warning' }}">
+                      {{ item.accuracy }}%
+                    </span>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="sf-muted">Your level breakdown will appear after your first attempt.</p>
+      {% endif %}
+    </article>
+
+    <article class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Recent attempts</h2>
+          <p class="panel-sub">Open any result to revisit the explanations.</p>
+        </div>
+        <a class="text-link" href="{{ url_for('skillforge.history') }}">Full history <span aria-hidden="true">→</span></a>
+      </div>
+
+      {% if attempts %}
+        <ul class="workspace-list">
+          {% for attempt in attempts %}
+            <li>
+              <div class="workspace-list-main">
+                <a href="{{ url_for('skillforge.attempt_result', attempt_id=attempt.id) }}">
+                  {{ attempt.subject_name }} · {{ attempt.level_name }}
+                </a>
+                <span class="workspace-meta">
+                  {{ "Daily practice" if attempt.is_daily else "Practice" }}
+                  · {{ attempt.score }} / {{ attempt.total_questions }} correct
+                  · {{ attempt.completed_at.strftime("%d %b %Y") }}
+                </span>
+              </div>
+              <span class="badge {{ 'badge-success' if attempt.percentage >= 60 else 'badge-warning' }}">
+                {{ attempt.percentage }}%
+              </span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="empty-state empty-state-compact">
+          <h3>Nothing to show yet</h3>
+          <p>Try a daily practice set to create your first result.</p>
+          <a class="btn btn-primary btn-sm" href="{{ url_for('skillforge.daily') }}">Daily practice</a>
+        </div>
+      {% endif %}
+    </article>
+  </div>
+</section>
+{% endblock %}

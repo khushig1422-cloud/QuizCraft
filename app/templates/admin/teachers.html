@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Teachers — QuizCraft{% endblock %}
+{% block body_class %}dashboard-page{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+  <div class="container">
+    <header class="dash-head">
+      <div>
+        <span class="eyebrow">Teacher management</span>
+        <h1>Teacher applications</h1>
+        <p>Approve new teachers or review rejected applications. Only administrators can perform these actions.</p>
+      </div>
+      <div class="dash-actions">
+        <span class="badge badge-warning">{{ counts.get('pending', 0) }} pending</span>
+        <span class="badge badge-success">{{ counts.get('active', 0) }} approved</span>
+      </div>
+    </header>
+
+    <nav class="dash-tabs" aria-label="Admin sections">
+      <a class="dash-tab" href="{{ url_for('admin.dashboard') }}">Overview</a>
+      <a class="dash-tab is-active" href="{{ url_for('admin.teachers') }}">Teachers</a>
+    </nav>
+
+    <div class="filter-row">
+      {% set filters = [
+        ('pending', 'Pending'),
+        ('active', 'Approved'),
+        ('rejected', 'Rejected'),
+        ('all', 'All teachers')
+      ] %}
+      {% for value, label in filters %}
+        <a
+          class="filter-chip {% if active_filter == value %}is-active{% endif %}"
+          href="{{ url_for('admin.teachers', status=value) }}"
+        >{{ label }}</a>
+      {% endfor %}
+    </div>
+
+    <article class="panel">
+      {% if teachers %}
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Teacher</th>
+                <th>Email</th>
+                <th>Subject / school</th>
+                <th>Status</th>
+                <th>Registered</th>
+                <th class="cell-actions">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for teacher in teachers %}
+                <tr>
+                  <td>
+                    <span class="user-cell">
+                      <span class="avatar">{{ teacher.initials }}</span>
+                      <span>{{ teacher.name }}</span>
+                    </span>
+                  </td>
+                  <td>{{ teacher.email }}</td>
+                  <td>
+                    {% if teacher.teacher_profile %}
+                      {{ teacher.teacher_profile.subject or "—" }}
+                      {% if teacher.teacher_profile.school %}
+                        <span class="table-sub">{{ teacher.teacher_profile.school }}</span>
+                      {% endif %}
+                    {% else %}
+                      —
+                    {% endif %}
+                  </td>
+                  <td>
+                    <span class="badge
+                      {% if teacher.status == 'active' %}badge-success
+                      {% elif teacher.status == 'pending' %}badge-warning
+                      {% elif teacher.status == 'rejected' %}badge-danger
+                      {% else %}badge-muted{% endif %}">
+                      {{ teacher.status_label }}
+                    </span>
+                    {% if teacher.teacher_profile and teacher.teacher_profile.approval_note %}
+                      <span class="table-sub">Note: {{ teacher.teacher_profile.approval_note }}</span>
+                    {% endif %}
+                  </td>
+                  <td>{{ teacher.created_at.strftime("%d %b %Y") }}</td>
+                  <td class="cell-actions">
+                    {% if teacher.status == 'pending' %}
+                      <form method="post" action="{{ url_for('admin.approve_teacher', user_id=teacher.id) }}" class="inline-form">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="btn btn-primary btn-xs" type="submit">Approve</button>
+                      </form>
+                      <form method="post" action="{{ url_for('admin.reject_teacher', user_id=teacher.id) }}" class="inline-form reject-form">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input class="input input-xs" type="text" name="reason" maxlength="500" placeholder="Reason (optional)">
+                        <button class="btn btn-danger-ghost btn-xs" type="submit">Reject</button>
+                      </form>
+                    {% elif teacher.status == 'active' %}
+                      <span class="table-sub">Approved{% if teacher.teacher_profile and teacher.teacher_profile.approved_by %} by {{ teacher.teacher_profile.approved_by.name }}{% endif %}</span>
+                    {% else %}
+                      <span class="table-sub">No action available</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <span class="empty-icon" aria-hidden="true">✓</span>
+          <h3>No teacher accounts in this view</h3>
+          <p>Try another filter, or wait for a new teacher application.</p>
+        </div>
+      {% endif %}
+    </article>
+
+    <div class="dash-security-note">
+      <span aria-hidden="true">✓</span>
+      Approving a teacher activates their account immediately. Rejecting keeps them
+      out of the teacher dashboard while preserving their application record.
+    </div>
+  </div>
+</section>
+{% endblock %}

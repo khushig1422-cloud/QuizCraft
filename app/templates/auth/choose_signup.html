@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Sign up — QuizCraft{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+  <div class="container auth-chooser">
+    <div class="section-head">
+      <span class="eyebrow">Join QuizCraft</span>
+      <h1>Create your account</h1>
+      <p>Students start learning right away. Teachers join after a quick approval.</p>
+    </div>
+
+    <div class="role-choices role-choices-2">
+      <a class="role-choice role-choice-featured" href="{{ url_for('auth.student_signup') }}">
+        <span class="role-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10 12 5 2 10l10 5 10-5Z"></path>
+            <path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"></path>
+          </svg>
+        </span>
+        <h2>Student signup</h2>
+        <p>Create a free account and start taking quizzes immediately.</p>
+        <span class="role-choice-link">Create student account <span aria-hidden="true">→</span></span>
+      </a>
+
+      <a class="role-choice" href="{{ url_for('auth.teacher_signup') }}">
+        <span class="role-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"></path>
+            <path d="M9 7h7M9 11h7"></path>
+          </svg>
+        </span>
+        <h2>Teacher signup</h2>
+        <p>Apply for a teaching account. An administrator reviews every request.</p>
+        <span class="role-choice-link">Apply as a teacher <span aria-hidden="true">→</span></span>
+      </a>
+    </div>
+
+    <p class="auth-chooser-foot">
+      Administrator accounts are created securely by the platform owner — there is
+      no public admin signup.
+    </p>
+  </div>
+</section>
+{% endblock %}

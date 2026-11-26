@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}{{ subject.name }} practice — SkillForge{% endblock %}
+{% block body_class %}dashboard-page skillforge-page{% endblock %}
+
+{% set is_daily = mode == "daily" %}
+{% set total = questions|length %}
+{% set session_info = session_info or {} %}
+
+{% block content %}
+<section class="dashboard-section">
+  <div class="container form-container">
+    <header class="dash-head">
+      <div>
+        <span class="eyebrow">SkillForge practice</span>
+        <h1>{{ subject.name }}{% if not is_daily %} · {{ level.name }}{% endif %}</h1>
+        <p>
+          {% if error_message %}
+            A full practice session could not be prepared for this level right
+            now. No partial session has been started.
+          {% elif is_daily %}
+            A mixed set drawn from the whole question bank. Answer all
+            {{ total }} questions, then review every explanation.
+          {% else %}
+            A {{ total }}-question session for {{ subject.name }} ·
+            {{ level.name }}. Answer every question, then review the correct
+            answers and explanations.
+          {% endif %}
+        </p>
+      </div>
+      <div class="dash-actions">
+        {% if is_daily %}
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('skillforge.index') }}">All subjects</a>
+        {% else %}
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('skillforge.subject', subject_slug=subject.slug) }}">Back to levels</a>
+        {% endif %}
+      </div>
+    </header>
+
+    {% include "student/_nav.html" %}
+    {% include "skillforge/_nav.html" %}
+
+    {% if not is_daily %}
+      <form class="sf-filter" method="get" action="{{ url_for('skillforge.practice', subject_slug=subject.slug, level_slug=level.slug) }}">
+        <label class="field-label" for="sf-topic">Topic (optional)</label>
+        <div class="sf-filter-row">
+          <select class="input" id="sf-topic" name="topic">
+            <option value="">All topics</option>
+            {% for topic_item in topics %}
+              <option value="{{ topic_item }}" {% if topic_item == topic %}selected{% endif %}>{{ topic_item }}</option>
+            {% endfor %}
+          </select>
+          <button class="btn btn-ghost btn-sm" type="submit">Apply topic</button>
+        </div>
+        <p class="sf-muted sf-filter-note">
+          Every session contains {{ session_info.get("requested", 15) }} questions.
+          A topic focus is topped up from the same subject and level when it has
+          fewer than {{ session_info.get("requested", 15) }} questions.
+        </p>
+      </form>
+    {% endif %}
+
+    {% if session_info.get("topic_supplemented") %}
+      <div class="sf-session-note" role="status">
+        <strong>Topic focus: {{ topic }}.</strong>
+        {{ session_info.get("topic_focus", 0) }} question{{ "" if session_info.get("topic_focus", 0) == 1 else "s" }}
+        matched the topic, so the rest of this session comes from
+        {{ subject.name }} · {{ level.name }} to reach a full
+        {{ total }}-question set. Subject and level never change.
+      </div>
+    {% endif %}
+
+    {% if questions and total < session_info.get("requested", 15) %}
+      <div class="sf-session-note" role="status">
+        <strong>{{ total }} questions are available for this level.</strong>
+        The session uses all of them, which still meets the
+        {{ 10 }}-question minimum. AI generation adds more when configured.
+      </div>
+    {% endif %}
+
+    {% if error_message %}
+      <div class="empty-state">
+        <h2>Not enough questions to start</h2>
+        <p>{{ error_message }}</p>
+        <div class="dash-actions">
+          {% if not is_daily %}
+            <a class="btn btn-ghost" href="{{ url_for('skillforge.subject', subject_slug=subject.slug) }}">Choose another level</a>
+          {% endif %}
+          <a class="btn btn-primary" href="{{ url_for('skillforge.daily') }}">Daily practice</a>
+        </div>
+      </div>
+    {% elif questions %}
+      <form method="post" class="sf-question-form" data-sf-session data-first-unanswered="{{ first_unanswered or 0 }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="question_ids" value="{{ questions | map(attribute='id') | join(',') }}">
+        {% if not is_daily and topic %}
+          <input type="hidden" name="topic" value="{{ topic }}">
+        {% endif %}
+
+        <div class="sf-session-bar">
+          <div class="sf-session-meta">
+            <span class="sf-session-progress-label" data-sf-progress-label>Question 1 of {{ total }}</span>
+            <span class="sf-muted" data-sf-answered-count>0 of {{ total }} answered</span>
+          </div>
+          <div class="sf-progress sf-progress-lg" role="progressbar" aria-valuemin="1" aria-valuemax="{{ total }}" aria-valuenow="1" aria-label="Practice progress">
+            <span class="sf-progress-fill" data-sf-progress-fill style="width: {{ (100 / total)|round(2) }}%"></span>
+          </div>
+          <div class="sf-session-track" data-sf-track aria-label="Jump to a question">
+            {% for question in questions %}
+              <button
+                type="button"
+                class="sf-track-dot{% if loop.first %} is-current{% endif %}"
+                data-sf-jump="{{ loop.index0 }}"
+                aria-label="Go to question {{ loop.index }}"
+                {% if loop.first %}aria-current="step"{% endif %}
+              >{{ loop.index }}</button>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="sf-question-list" data-sf-question-list>
+          {% for question in questions %}
+            {% set chosen = selected.get(question.id, "") %}
+            <article
+              class="sf-question{% if loop.first %} is-active{% endif %}"
+              id="sf-q-{{ question.id }}"
+              data-sf-step="{{ loop.index0 }}"
+              aria-label="Question {{ loop.index }} of {{ total }}"
+            >
+              <div class="sf-question-head">
+                <span class="sf-question-number">Question {{ loop.index }} of {{ total }}</span>
+                {% if question.topic %}<span class="sf-chip sf-chip-soft">{{ question.topic }}</span>{% endif %}
+              </div>
+              <h2>{{ question.prompt }}</h2>
+
+              <div class="sf-options" role="radiogroup" aria-label="Answer choices for question {{ loop.index }}">
+                {% for letter, text in question.option_items %}
+                  <label class="sf-option {% if chosen == letter %}is-selected{% endif %}">
+                    <input
+                      type="radio"
+                      name="answer_{{ question.id }}"
+                      value="{{ letter }}"
+                      {% if chosen == letter %}checked{% endif %}
+                    >
+                    <span class="sf-option-letter">{{ letter }}</span>
+                    <span class="sf-option-text">{{ text }}</span>
+                  </label>
+                {% endfor %}
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+
+        <div class="sf-session-controls" data-sf-controls>
+          <button class="btn btn-ghost" type="button" data-sf-prev disabled>Previous</button>
+          <span class="sf-muted" data-sf-step-status>Question 1 of {{ total }}</span>
+          <button class="btn btn-primary" type="button" data-sf-next>Next question</button>
+          <button class="btn btn-primary btn-lg" type="submit" data-sf-submit hidden>Submit practice</button>
+        </div>
+
+        <div class="sf-submit-row sf-submit-row--fallback">
+          <span class="sf-muted">Your score is calculated by the server after you submit all {{ total }} answers.</span>
+          <button class="btn btn-primary btn-lg" type="submit">Submit practice</button>
+        </div>
+      </form>
+    {% else %}
+      <div class="empty-state">
+        <h2>No questions available yet</h2>
+        <p>
+          This level does not have active questions right now. Try another level or
+          start a mixed daily practice set.
+        </p>
+        <div class="dash-actions">
+          {% if not is_daily %}
+            <a class="btn btn-ghost" href="{{ url_for('skillforge.subject', subject_slug=subject.slug) }}">Choose another level</a>
+          {% endif %}
+          <a class="btn btn-primary" href="{{ url_for('skillforge.daily') }}">Daily practice</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

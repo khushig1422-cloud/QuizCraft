@@ -1,0 +1,17 @@
+# QuizCraft - Python dependencies
+# Install with:  .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+
+Flask==3.1.3
+Flask-SQLAlchemy==3.1.1
+Flask-Login==0.6.3
+Flask-WTF==1.2.2
+Flask-Migrate==4.1.0
+WTForms==3.2.1
+email-validator==2.3.0
+python-dotenv==1.2.1
+psycopg[binary]==3.2.13
+openpyxl==3.1.5
+pytest==9.0.3
+
+# Production WSGI server (Linux hosting such as Render/Railway).
+gunicorn==23.0.0

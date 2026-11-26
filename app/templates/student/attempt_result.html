@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Attempt Result — QuizCraft{% endblock %}
+{% block body_class %}dashboard-page{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+  <div class="container">
+    <header class="dash-head">
+      <div>
+        <span class="eyebrow">
+          {{ attempt.quiz.classroom.name }} · Quiz result
+        </span>
+        <h1>{{ attempt.quiz.title }}</h1>
+        <p>Submitted {{ attempt.completed_at.strftime("%d %b %Y at %H:%M") }}.</p>
+      </div>
+      <div class="dash-actions">
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('student.history') }}">Quiz history</a>
+        <a class="btn btn-primary btn-sm" href="{{ url_for('student.quiz_take', quiz_id=attempt.quiz.id) }}">
+          Try again
+        </a>
+      </div>
+    </header>
+
+    {% include "student/_nav.html" %}
+
+    <div class="result-summary">
+      <article class="panel result-score-card">
+        <span class="stat-label">Your score</span>
+        <strong class="result-score">{{ attempt.score }}<span>/{{ attempt.total_questions }}</span></strong>
+        <span class="badge {{ 'badge-success' if attempt.percentage >= 60 else 'badge-warning' }}">
+          {{ attempt.percentage }}%
+        </span>
+        <p>
+          {% if attempt.percentage >= 80 %}
+            Excellent work — you have a strong grasp of this quiz.
+          {% elif attempt.percentage >= 60 %}
+            Nice work — you passed this quiz.
+          {% else %}
+            Keep practising — review the answers below and try again.
+          {% endif %}
+        </p>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <h2>Attempt details</h2>
+          <span class="badge badge-muted">#{{ attempt.id }}</span>
+        </div>
+        <dl class="detail-list">
+          <div><dt>Classroom</dt><dd>{{ attempt.quiz.classroom.name }}</dd></div>
+          <div><dt>Questions</dt><dd>{{ attempt.total_questions }}</dd></div>
+          <div><dt>Correct answers</dt><dd>{{ attempt.score }}</dd></div>
+          <div><dt>Percentage</dt><dd>{{ attempt.percentage }}%</dd></div>
+        </dl>
+      </article>
+    </div>
+
+    <article class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Answer review</h2>
+          <p class="panel-sub">Your answer is shown next to the correct answer for each question.</p>
+        </div>
+      </div>
+
+      <div class="question-list">
+        {% for answer in attempt.answers %}
+          <article class="panel question-card answer-card {% if answer.is_correct %}is-correct{% else %}is-wrong{% endif %}">
+            <div class="question-head">
+              <span class="question-number">Question {{ loop.index }}</span>
+              <span class="badge {{ 'badge-success' if answer.is_correct else 'badge-danger' }}">
+                {{ "Correct" if answer.is_correct else "Incorrect" }}
+              </span>
+            </div>
+            <h2 class="question-prompt">{{ answer.question.prompt }}</h2>
+
+            <ul class="option-list">
+              {% for option in answer.question.options %}
+                <li class="option-row
+                  {% if option.id == answer.selected_option_id and answer.is_correct %}is-correct{% endif %}
+                  {% if option.id == answer.selected_option_id and not answer.is_correct %}is-wrong{% endif %}
+                  {% if option.id != answer.selected_option_id and option.is_correct %}is-correct{% endif %}
+                ">
+                  <span class="option-label">{{ option.label|upper }}</span>
+                  <span class="option-text">{{ option.text }}</span>
+                  {% if option.id == answer.selected_option_id %}
+                    <span class="option-tick" aria-label="Your answer">Your answer</span>
+                  {% elif option.is_correct %}
+                    <span class="option-tick" aria-label="Correct answer">Correct answer</span>
+                  {% endif %}
+                </li>
+              {% endfor %}
+            </ul>
+
+            {% if answer.question.explanation %}
+              <p class="question-explanation">
+                <strong>Explanation:</strong> {{ answer.question.explanation }}
+              </p>
+            {% endif %}
+          </article>
+        {% endfor %}
+      </div>
+    </article>
+
+    <div class="dash-security-note">
+      <span aria-hidden="true">✓</span>
+      This result belongs to your student account. Only you can open this attempt.
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,48 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ---- Virtual environment ----
+.venv/
+venv/
+env/
+
+# ---- Secrets ----
+.env
+.env.*
+!.env.example
+
+# ---- Database and backups ----
+instance/
+backups/
+*.db
+*.db.*
+*.sqlite
+*.sqlite.*
+*.sqlite3
+*.sqlite3.*
+*.backup
+*.bak
+
+# ---- Deployment archives ----
+*.zip
+
+# ---- Uploads / reports ----
+uploads/
+reports/
+*.xlsx
+*.csv
+
+# ---- Editors / OS ----
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# ---- Logs ----
+*.log

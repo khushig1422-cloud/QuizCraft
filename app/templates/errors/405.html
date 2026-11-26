@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}405 — Method not allowed | QuizCraft{% endblock %}
+
+{% block content %}
+<section class="error-page">
+  <div class="container error-inner">
+    <span class="error-code">405</span>
+    <h1>That action isn't allowed here</h1>
+    <p>
+      The page was reached in a way it doesn't support. Please use the buttons and
+      forms on the site rather than resubmitting an old request.
+    </p>
+    <div class="error-actions">
+      <a class="btn btn-primary" href="{{ url_for('public.home') }}">Back to home</a>
+      <a class="btn btn-ghost" href="javascript:history.back()">Go back</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

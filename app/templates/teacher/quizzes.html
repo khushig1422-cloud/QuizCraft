@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}My Quizzes — QuizCraft{% endblock %}
+{% block body_class %}dashboard-page{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+  <div class="container">
+    <header class="dash-head">
+      <div>
+        <span class="eyebrow">Teacher workspace</span>
+        <h1>Your quizzes</h1>
+        <p>Every quiz belongs to one of your classrooms and contains four-option questions.</p>
+      </div>
+      <div class="dash-actions">
+        <a class="btn btn-primary btn-sm" href="{{ url_for('teacher.quiz_new') }}">Create quiz</a>
+      </div>
+    </header>
+
+    {% include "teacher/_nav.html" %}
+
+    {% if quizzes %}
+      <div class="entity-grid">
+        {% for quiz in quizzes %}
+          <article class="entity-card">
+            <div class="entity-card-head">
+              <div>
+                <span class="badge badge-purple">{{ quiz.classroom.name }}</span>
+                <h2>
+                  <a href="{{ url_for('teacher.quiz_detail', quiz_id=quiz.id) }}">{{ quiz.title }}</a>
+                </h2>
+              </div>
+              <span class="badge badge-muted">
+                {{ quiz.question_count }} question{{ "" if quiz.question_count == 1 else "s" }}
+              </span>
+            </div>
+
+            {% if quiz.description %}
+              <p class="entity-description">{{ quiz.description }}</p>
+            {% endif %}
+
+            <dl class="entity-meta">
+              <div><dt>Classroom code</dt><dd>{{ quiz.classroom.code }}</dd></div>
+              <div><dt>Time limit</dt><dd>{{ quiz.time_limit_minutes ~ " minutes" if quiz.time_limit_minutes else "None" }}</dd></div>
+              <div><dt>Created</dt><dd>{{ quiz.created_at.strftime("%d %b %Y") }}</dd></div>
+              <div><dt>Status</dt><dd>{{ "Published" if quiz.is_published else "Draft" }}</dd></div>
+            </dl>
+
+            <div class="entity-actions">
+              <a class="btn btn-primary btn-sm" href="{{ url_for('teacher.quiz_detail', quiz_id=quiz.id) }}">
+                Open quiz
+              </a>
+              <a class="btn btn-ghost btn-sm" href="{{ url_for('teacher.question_new', quiz_id=quiz.id) }}">
+                Add questions
+              </a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <article class="panel">
+        <div class="empty-state">
+          <span class="empty-icon" aria-hidden="true">+</span>
+          <h3>No quizzes yet</h3>
+          <p>Create a classroom first, then add a quiz to it.</p>
+          <a class="btn btn-primary" href="{{ url_for('teacher.quiz_new') }}">Create your first quiz</a>
+        </div>
+      </article>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

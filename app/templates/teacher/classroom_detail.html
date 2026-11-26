@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}{{ classroom.name }} — QuizCraft{% endblock %}
+{% block body_class %}dashboard-page{% endblock %}
+
+{% block content %}
+{% set invite_url = url_for('public.classroom_invite', code=classroom.code, _external=True) %}
+<section class="dashboard-section">
+  <div class="container">
+    <header class="dash-head">
+      <div>
+        <span class="eyebrow">Classroom</span>
+        <h1>{{ classroom.name }}</h1>
+        <p>
+          {{ classroom.subject or "General" }}
+          {% if classroom.grade_level %}· {{ classroom.grade_level }}{% endif %}
+          · Created {{ classroom.created_at.strftime("%d %b %Y") }}
+        </p>
+      </div>
+      <div class="dash-actions">
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('teacher.classrooms') }}">All classrooms</a>
+        <a class="btn btn-primary btn-sm" href="{{ url_for('teacher.quiz_new', classroom_id=classroom.id) }}">
+          Create quiz
+        </a>
+      </div>
+    </header>
+
+    {% include "teacher/_nav.html" %}
+
+    {% if classroom.description %}
+      <article class="panel classroom-intro">
+        <p>{{ classroom.description }}</p>
+      </article>
+    {% endif %}
+
+    <div class="dash-grid">
+      <article class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Invite students</h2>
+            <p class="panel-sub">Share this code or link with your class.</p>
+          </div>
+          <span class="badge badge-success">Active</span>
+        </div>
+
+        <div class="invite-box">
+          <span class="invite-label">Joining code</span>
+          <strong class="invite-code">{{ classroom.code }}</strong>
+
+          <label class="invite-label" for="invite-link">Invitation link</label>
+          <div class="invite-link-row">
+            <input
+              class="input invite-input"
+              id="invite-link"
+              type="text"
+              value="{{ invite_url }}"
+              readonly
+              aria-label="Classroom invitation link"
+            >
+            <button
+              class="btn btn-primary btn-sm"
+              type="button"
+              data-copy-target="#invite-link"
+            >
+              <span data-copy-label>Copy link</span>
+            </button>
+          </div>
+          <p class="field-hint">
+            Students open this link, log in with a student account, and join the classroom.
+          </p>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <h2>Class overview</h2>
+          <span class="badge badge-muted">Live</span>
+        </div>
+        <dl class="detail-list">
+          <div><dt>Students joined</dt><dd>{{ classroom.student_count }}</dd></div>
+          <div><dt>Quizzes</dt><dd>{{ classroom.quiz_count }}</dd></div>
+          <div><dt>Subject</dt><dd>{{ classroom.subject or "Not set" }}</dd></div>
+          <div><dt>Grade / level</dt><dd>{{ classroom.grade_level or "Not set" }}</dd></div>
+        </dl>
+      </article>
+    </div>
+
+    <article class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Quizzes in this classroom</h2>
+          <p class="panel-sub">Create a quiz here, then add four-option questions.</p>
+        </div>
+        <a class="btn btn-primary btn-sm" href="{{ url_for('teacher.quiz_new', classroom_id=classroom.id) }}">
+          Create quiz
+        </a>
+      </div>
+
+      {% if quizzes %}
+        <ul class="workspace-list">
+          {% for quiz in quizzes %}
+            <li>
+              <div class="workspace-list-main">
+                <a href="{{ url_for('teacher.quiz_detail', quiz_id=quiz.id) }}">{{ quiz.title }}</a>
+                <span class="workspace-meta">
+                  {{ quiz.question_count }} question{{ "" if quiz.question_count == 1 else "s" }}
+                  {% if quiz.time_limit_minutes %}· {{ quiz.time_limit_minutes }} min{% endif %}
+                  · Created {{ quiz.created_at.strftime("%d %b %Y") }}
+                </span>
+              </div>
+              <div class="entity-actions">
+                <a class="btn btn-ghost btn-xs" href="{{ url_for('teacher.quiz_detail', quiz_id=quiz.id) }}">Open</a>
+                <a class="btn btn-primary btn-xs" href="{{ url_for('teacher.question_new', quiz_id=quiz.id) }}">Add questions</a>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="empty-state empty-state-compact">
+          <h3>No quizzes in this classroom</h3>
+          <p>Create a quiz, then add your first multiple-choice question.</p>
+          <a class="btn btn-primary btn-sm" href="{{ url_for('teacher.quiz_new', classroom_id=classroom.id) }}">
+            Create quiz
+          </a>
+        </div>
+      {% endif %}
+    </article>
+  </div>
+</section>
+{% endblock %}

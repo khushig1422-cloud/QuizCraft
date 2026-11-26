@@ -1,0 +1,12 @@
+{% macro field(input, placeholder="", class_name="input") %}
+  <div class="field">
+    {{ input.label(class="field-label") }}
+    {{ input(
+      class=class_name ~ (" is-invalid" if input.errors else ""),
+      placeholder=placeholder
+    ) }}
+    {% for error in input.errors %}
+      <p class="field-error">{{ error }}</p>
+    {% endfor %}
+  </div>
+{% endmacro %}

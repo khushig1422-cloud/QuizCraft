@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "teacher/_form_fields.html" import field %}
+
+{% block title %}Create Quiz — QuizCraft{% endblock %}
+{% block body_class %}dashboard-page{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+  <div class="container form-container">
+    <header class="dash-head">
+      <div>
+        <span class="eyebrow">New quiz</span>
+        <h1>Create a quiz</h1>
+        <p>Save the quiz to one of your classrooms. You can add questions right after.</p>
+      </div>
+    </header>
+
+    {% include "teacher/_nav.html" %}
+
+    <article class="panel form-panel">
+      <form method="post" action="{{ url_for('teacher.quiz_new') }}">
+        {{ form.hidden_tag() }}
+
+        {{ field(form.title, placeholder="e.g. Cells and their parts") }}
+        {{ field(form.classroom_id, class_name="input") }}
+        {{ field(form.description, placeholder="What does this quiz cover? (optional)", class_name="input textarea") }}
+        {{ field(form.time_limit_minutes, placeholder="e.g. 20 (optional)") }}
+
+        <div class="form-actions">
+          <a class="btn btn-ghost" href="{{ url_for('teacher.quizzes') }}">Cancel</a>
+          {{ form.submit(class="btn btn-primary") }}
+        </div>
+      </form>
+    </article>
+
+    <div class="dash-security-note">
+      <span aria-hidden="true">✓</span>
+      The quiz is saved only to the classroom you choose, and only you can see
+      or edit it.
+    </div>
+  </div>
+</section>
+{% endblock %}

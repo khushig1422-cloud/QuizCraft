@@ -1,0 +1,19 @@
+{% set sf_endpoint = request.endpoint or "" %}
+<nav class="sf-tabs" aria-label="SkillForge sections">
+  <a
+    class="sf-tab {% if sf_endpoint == 'skillforge.index' or sf_endpoint == 'skillforge.subject' or sf_endpoint == 'skillforge.practice' %}is-active{% endif %}"
+    href="{{ url_for('skillforge.index') }}"
+  >Practice</a>
+  <a
+    class="sf-tab {% if sf_endpoint == 'skillforge.daily' %}is-active{% endif %}"
+    href="{{ url_for('skillforge.daily') }}"
+  >Daily practice</a>
+  <a
+    class="sf-tab {% if sf_endpoint in ('skillforge.history', 'skillforge.attempt_result') %}is-active{% endif %}"
+    href="{{ url_for('skillforge.history') }}"
+  >History</a>
+  <a
+    class="sf-tab {% if sf_endpoint == 'skillforge.progress' %}is-active{% endif %}"
+    href="{{ url_for('skillforge.progress') }}"
+  >Progress</a>
+</nav>

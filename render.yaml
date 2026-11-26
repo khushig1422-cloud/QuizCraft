@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: quizcraft
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: 'python -m flask --app "app:create_app" db upgrade && gunicorn --bind 0.0.0.0:${PORT:-10000} --workers 1 --threads 4 --timeout 120 wsgi:application'
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: FLASK_DEBUG
+        value: 0
+      - key: PYTHONUNBUFFERED
+        value: 1
+      - key: SECRET_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: EMAIL_API_PROVIDER
+        value: resend
+      - key: EMAIL_API_KEY
+        sync: false
+      - key: MAIL_DEFAULT_SENDER
+        sync: false
+      - key: PASSWORD_RESET_TOKEN_TTL_MINUTES
+        value: 60
+      - key: SKILLFORGE_DAILY_REFRESH_ENABLED
+        value: 0

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block body_class %}auth-page{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+  <div class="container auth-grid">
+    <aside class="auth-aside">
+      {% block auth_aside %}{% endblock %}
+    </aside>
+
+    <div class="auth-card reveal">
+      <div class="auth-card-head">
+        <span class="eyebrow">{% block auth_kicker %}Secure account{% endblock %}</span>
+        <h1>{% block auth_heading %}{% endblock %}</h1>
+        <p>{% block auth_sub %}{% endblock %}</p>
+      </div>
+
+      {% block auth_content %}{% endblock %}
+    </div>
+  </div>
+</section>
+{% endblock %}

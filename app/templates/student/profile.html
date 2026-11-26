@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% from "student/_form_fields.html" import field %}
+
+{% block title %}Profile — QuizCraft{% endblock %}
+{% block body_class %}dashboard-page{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+  <div class="container">
+    <header class="dash-head">
+      <div>
+        <span class="eyebrow">Student workspace</span>
+        <h1>Your profile</h1>
+        <p>Update your details or change your password. Your email address stays fixed.</p>
+      </div>
+      <div class="dash-actions">
+        <span class="badge badge-success">{{ user.status_label }}</span>
+        <span class="badge badge-role">{{ user.role_label }}</span>
+      </div>
+    </header>
+
+    {% include "student/_nav.html" %}
+
+    <div class="dash-grid profile-grid">
+      <article class="panel form-panel">
+        <div class="panel-head">
+          <div>
+            <h2>Edit profile</h2>
+            <p class="panel-sub">Your changes are saved to the QuizCraft database.</p>
+          </div>
+        </div>
+
+        <form method="post" action="{{ url_for('student.profile') }}">
+          {{ form.hidden_tag() }}
+
+          {{ field(form.name, placeholder="Your full name") }}
+
+          <div class="field-grid">
+            {{ field(form.school, placeholder="Your school") }}
+            {{ field(form.grade_level, placeholder="e.g. Grade 8") }}
+          </div>
+
+          <div class="profile-divider">
+            <span>Change password</span>
+          </div>
+
+          {{ field(form.current_password, placeholder="Required to set a new password") }}
+
+          <div class="field-grid">
+            {{ field(form.new_password, placeholder="At least 8 characters") }}
+            {{ field(form.confirm_password, placeholder="Repeat the new password") }}
+          </div>
+
+          <div class="form-actions">
+            <a class="btn btn-ghost" href="{{ url_for('student.dashboard') }}">Cancel</a>
+            {{ form.submit(class="btn btn-primary") }}
+          </div>
+        </form>
+      </article>
+
+      <div class="profile-side">
+        <article class="panel">
+          <div class="panel-head">
+            <h2>Account</h2>
+            <span class="badge badge-muted">Read only</span>
+          </div>
+          <dl class="detail-list">
+            <div><dt>Full name</dt><dd>{{ user.name }}</dd></div>
+            <div><dt>Email address</dt><dd>{{ user.email }}</dd></div>
+            <div><dt>Account type</dt><dd>{{ user.role_label }}</dd></div>
+            <div><dt>Member since</dt><dd>{{ user.created_at.strftime("%d %b %Y") }}</dd></div>
+          </dl>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <h2>At a glance</h2>
+            <span class="badge badge-purple">Live</span>
+          </div>
+          <dl class="detail-list">
+            <div><dt>Classrooms joined</dt><dd>{{ joined_classrooms|length }}</dd></div>
+            <div><dt>Quizzes attempted</dt><dd>{{ attempt_count }}</dd></div>
+            <div><dt>School</dt><dd>{{ user.student_profile.school or "Not set" if user.student_profile else "Not set" }}</dd></div>
+            <div><dt>Grade / level</dt><dd>{{ user.student_profile.grade_level or "Not set" if user.student_profile else "Not set" }}</dd></div>
+          </dl>
+          <p class="panel-note">
+            Update these details on the left. The email address cannot be changed from this page.
+          </p>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

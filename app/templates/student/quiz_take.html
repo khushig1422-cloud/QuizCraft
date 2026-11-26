@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Take {{ quiz.title }} — QuizCraft{% endblock %}
+{% block body_class %}dashboard-page{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+  <div class="container form-container">
+    <header class="dash-head">
+      <div>
+        <span class="eyebrow">{{ quiz.classroom.name }} · Quiz</span>
+        <h1>{{ quiz.title }}</h1>
+        <p>
+          Answer all {{ quiz.question_count }} question{{ "" if quiz.question_count == 1 else "s" }}.
+          Your score is saved when you submit.
+        </p>
+      </div>
+      <div class="dash-actions">
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('student.quiz_detail', quiz_id=quiz.id) }}">
+          Back to quiz
+        </a>
+      </div>
+    </header>
+
+    {% include "student/_nav.html" %}
+
+    <form method="post" action="{{ url_for('student.quiz_take', quiz_id=quiz.id) }}" class="quiz-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="question-list">
+        {% for question in quiz.questions %}
+          <article class="panel question-card {% if question.id in error_questions %}has-error{% endif %}">
+            <div class="question-head">
+              <span class="question-number">Question {{ loop.index }}</span>
+              {% if question.id in error_questions %}
+                <span class="badge badge-danger">Choose an answer</span>
+              {% endif %}
+            </div>
+            <h2 class="question-prompt">{{ question.prompt }}</h2>
+
+            <fieldset class="option-fieldset">
+              <legend class="sr-only">Choose one answer for question {{ loop.index }}</legend>
+              {% for option in question.options %}
+                <label class="answer-option">
+                  <input
+                    type="radio"
+                    name="question_{{ question.id }}"
+                    value="{{ option.id }}"
+                    {% if selected.get(question.id) == option.id %}checked{% endif %}
+                  >
+                  <span class="option-key">{{ option.label|upper }}</span>
+                  <span class="answer-text">{{ option.text }}</span>
+                </label>
+              {% endfor %}
+            </fieldset>
+          </article>
+        {% endfor %}
+      </div>
+
+      <div class="quiz-submit-bar">
+        <div>
+          <strong>{{ quiz.question_count }} question{{ "" if quiz.question_count == 1 else "s" }}</strong>
+          <span>All questions are required.</span>
+        </div>
+        <div class="form-actions quiz-submit-actions">
+          <a class="btn btn-ghost" href="{{ url_for('student.quiz_detail', quiz_id=quiz.id) }}">Cancel</a>
+          <button class="btn btn-primary" type="submit">Submit quiz</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

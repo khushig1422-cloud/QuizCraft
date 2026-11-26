@@ -1,0 +1,45 @@
+{% extends "auth/_auth_base.html" %}
+{% from "auth/_form_fields.html" import field %}
+
+{% block title %}Student signup — QuizCraft{% endblock %}
+
+{% block auth_aside %}
+  <span class="eyebrow">Student account</span>
+  <h2>Learn with clarity, not guesswork.</h2>
+  <p>
+    Your dashboard keeps every quiz, result and improvement in one place, so you
+    always know what to work on next.
+  </p>
+  <ul class="tick-list tick-list-lg">
+    <li>Join classrooms with a code or invite link</li>
+    <li>Take timed quizzes with instant results</li>
+    <li>Track your average, highest score and history</li>
+    <li>Earn achievements as you improve</li>
+  </ul>
+  <div class="auth-aside-note">
+    <strong>Free to start</strong>
+    <span>No payment details and no administrator approval needed.</span>
+  </div>
+{% endblock %}
+
+{% block auth_kicker %}Student signup{% endblock %}
+{% block auth_heading %}Create your account{% endblock %}
+{% block auth_sub %}Enter your details to start learning with QuizCraft.{% endblock %}
+
+{% block auth_content %}
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+
+    {{ field(form.name, placeholder="Alex Morgan", autocomplete="name") }}
+    {{ field(form.email, placeholder="alex@example.com", autocomplete="email") }}
+    {{ field(form.password, placeholder="At least 8 characters", autocomplete="new-password") }}
+    {{ field(form.confirm_password, placeholder="Repeat your password", autocomplete="new-password") }}
+
+    {{ form.submit(class="btn btn-primary btn-block btn-lg") }}
+  </form>
+
+  <div class="auth-switch">
+    <p>Already have an account? <a href="{{ url_for('auth.student_login') }}">Student login</a></p>
+    <p>Are you a teacher? <a href="{{ url_for('auth.teacher_signup') }}">Apply for a teacher account</a></p>
+  </div>
+{% endblock %}

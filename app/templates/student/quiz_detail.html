@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}{{ quiz.title }} — QuizCraft{% endblock %}
+{% block body_class %}dashboard-page{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+  <div class="container">
+    <header class="dash-head">
+      <div>
+        <span class="eyebrow">
+          <a href="{{ url_for('student.quizzes', classroom_id=quiz.classroom.id) }}">
+            {{ quiz.classroom.name }}
+          </a>
+          · Quiz
+        </span>
+        <h1>{{ quiz.title }}</h1>
+        <p>
+          {{ quiz.question_count }} question{{ "" if quiz.question_count == 1 else "s" }}
+          · Teacher {{ quiz.teacher.name }}
+          {% if quiz.time_limit_minutes %}· {{ quiz.time_limit_minutes }} minute limit{% endif %}
+        </p>
+      </div>
+      <div class="dash-actions">
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('student.quizzes') }}">All quizzes</a>
+        {% if quiz.question_count %}
+          <a class="btn btn-primary btn-sm" href="{{ url_for('student.quiz_take', quiz_id=quiz.id) }}">
+            Start quiz
+          </a>
+        {% endif %}
+      </div>
+    </header>
+
+    {% include "student/_nav.html" %}
+
+    {% if quiz.description %}
+      <article class="panel classroom-intro">
+        <p>{{ quiz.description }}</p>
+      </article>
+    {% endif %}
+
+    <div class="dash-grid">
+      <article class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Quiz overview</h2>
+            <p class="panel-sub">Everything you need before you begin.</p>
+          </div>
+          <span class="badge badge-purple">{{ quiz.classroom.name }}</span>
+        </div>
+        <dl class="detail-list">
+          <div><dt>Questions</dt><dd>{{ quiz.question_count }}</dd></div>
+          <div><dt>Your attempts</dt><dd>{{ attempts|length }}</dd></div>
+          <div><dt>Best score</dt><dd>{{ best_score ~ "%" if best_score is not none else "No attempts yet" }}</dd></div>
+          <div><dt>Time limit</dt><dd>{{ quiz.time_limit_minutes ~ " minutes" if quiz.time_limit_minutes else "None" }}</dd></div>
+        </dl>
+        {% if quiz.question_count %}
+          <a class="btn btn-primary" href="{{ url_for('student.quiz_take', quiz_id=quiz.id) }}">
+            Start quiz
+          </a>
+        {% else %}
+          <span class="badge badge-warning">This quiz has no questions yet</span>
+        {% endif %}
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Your attempts</h2>
+            <p class="panel-sub">Results from this quiz only.</p>
+          </div>
+          {% if attempts %}
+            <a class="text-link" href="{{ url_for('student.history') }}">All history <span aria-hidden="true">→</span></a>
+          {% endif %}
+        </div>
+
+        {% if attempts %}
+          <ul class="workspace-list">
+            {% for attempt in attempts %}
+              <li>
+                <div class="workspace-list-main">
+                  <a href="{{ url_for('student.attempt_result', attempt_id=attempt.id) }}">
+                    {{ attempt.score }} / {{ attempt.total_questions }} correct
+                  </a>
+                  <span class="workspace-meta">
+                    {{ attempt.percentage }}% · {{ attempt.completed_at.strftime("%d %b %Y, %H:%M") }}
+                  </span>
+                </div>
+                <span class="badge {{ 'badge-success' if attempt.percentage >= 60 else 'badge-warning' }}">
+                  {{ attempt.percentage }}%
+                </span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="empty-state empty-state-compact">
+            <h3>No attempts yet</h3>
+            <p>Start the quiz to record your first result.</p>
+          </div>
+        {% endif %}
+      </article>
+    </div>
+
+    {% if quiz.questions %}
+      <article class="panel quiz-preview">
+        <div class="panel-head">
+          <div>
+            <h2>Question preview</h2>
+            <p class="panel-sub">Correct answers stay hidden until you submit the quiz.</p>
+          </div>
+          <span class="badge badge-muted">{{ quiz.question_count }} total</span>
+        </div>
+        <ol class="preview-list">
+          {% for question in quiz.questions %}
+            <li>
+              <span class="preview-number">Q{{ loop.index }}</span>
+              <span>{{ question.prompt }}</span>
+            </li>
+          {% endfor %}
+        </ol>
+      </article>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

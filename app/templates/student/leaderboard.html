@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Leaderboard — QuizCraft{% endblock %}
+{% block body_class %}dashboard-page{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+  <div class="container">
+    <header class="dash-head">
+      <div>
+        <span class="eyebrow">Student workspace</span>
+        <h1>Leaderboard</h1>
+        <p>Students are ranked by accuracy across every quiz attempt, then by total correct answers.</p>
+      </div>
+      <div class="dash-actions">
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('student.history') }}">My history</a>
+        <a class="btn btn-primary btn-sm" href="{{ url_for('student.quizzes') }}">Take a quiz</a>
+      </div>
+    </header>
+
+    {% include "student/_nav.html" %}
+
+    {% if entries %}
+      <article class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Top students</h2>
+            <p class="panel-sub">{{ entries|length }} student{{ "" if entries|length == 1 else "s" }} with submitted attempts.</p>
+          </div>
+          <span class="badge badge-purple">Live ranking</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table leaderboard-table">
+            <thead>
+              <tr>
+                <th scope="col">Rank</th>
+                <th scope="col">Student</th>
+                <th scope="col">Attempts</th>
+                <th scope="col">Correct</th>
+                <th scope="col">Accuracy</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for entry in entries %}
+                <tr class="{% if entry.student.id == current_user.id %}is-current-user{% endif %}">
+                  <td>
+                    <span class="rank-badge {% if entry.rank <= 3 %}rank-{{ entry.rank }}{% endif %}">
+                      {{ entry.rank }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="user-cell">
+                      <span class="avatar" aria-hidden="true">{{ entry.student.initials }}</span>
+                      <span>
+                        {{ entry.student.name }}
+                        {% if entry.student.id == current_user.id %}
+                          <span class="badge badge-purple">You</span>
+                        {% endif %}
+                      </span>
+                    </span>
+                  </td>
+                  <td>{{ entry.attempts }}</td>
+                  <td>{{ entry.correct }} / {{ entry.total }}</td>
+                  <td>
+                    <span class="accuracy-pill">{{ entry.accuracy }}%</span>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </article>
+    {% else %}
+      <article class="panel">
+        <div class="empty-state">
+          <span class="empty-icon" aria-hidden="true">★</span>
+          <h3>No rankings yet</h3>
+          <p>The leaderboard fills up as soon as students submit their first quiz.</p>
+          <a class="btn btn-primary" href="{{ url_for('student.quizzes') }}">Take your first quiz</a>
+        </div>
+      </article>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

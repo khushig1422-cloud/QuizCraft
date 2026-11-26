@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}SkillForge history — QuizCraft{% endblock %}
+{% block body_class %}dashboard-page skillforge-page{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+  <div class="container">
+    <header class="dash-head">
+      <div>
+        <span class="eyebrow">SkillForge practice</span>
+        <h1>Your practice history</h1>
+        <p>Every independent practice attempt, newest first. Classroom quiz results are kept separately.</p>
+      </div>
+      <div class="dash-actions">
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('skillforge.progress') }}">Progress</a>
+        <a class="btn btn-primary btn-sm" href="{{ url_for('skillforge.index') }}">Practise now</a>
+      </div>
+    </header>
+
+    {% include "student/_nav.html" %}
+    {% include "skillforge/_nav.html" %}
+
+    <div class="stat-grid sf-stat-grid">
+      <article class="stat-card">
+        <span class="stat-label">Attempts</span>
+        <strong class="stat-value">{{ stats.attempts }}</strong>
+        <span class="stat-hint">Saved SkillForge sessions</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Average accuracy</span>
+        <strong class="stat-value">{{ stats.average ~ "%" if stats.average is not none else "—" }}</strong>
+        <span class="stat-hint">Across every attempt</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Best accuracy</span>
+        <strong class="stat-value">{{ stats.best ~ "%" if stats.best is not none else "—" }}</strong>
+        <span class="stat-hint">Your highest attempt</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Daily streak</span>
+        <strong class="stat-value">{{ stats.streak }}</strong>
+        <span class="stat-hint">Consecutive practice days</span>
+      </article>
+    </div>
+
+    {% if attempts %}
+      <article class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>All attempts</h2>
+            <p class="panel-sub">Open any attempt to revisit the answers and explanations.</p>
+          </div>
+          <span class="badge badge-cyan">{{ attempts|length }} total</span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table sf-history-table">
+            <thead>
+              <tr>
+                <th scope="col">Subject</th>
+                <th scope="col">Level</th>
+                <th scope="col">Mode</th>
+                <th scope="col">Score</th>
+                <th scope="col">Accuracy</th>
+                <th scope="col">Date</th>
+                <th scope="col"><span class="sr-only">Open</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for attempt in attempts %}
+                <tr>
+                  <td>{{ attempt.subject_name }}</td>
+                  <td>{{ attempt.level_name }}</td>
+                  <td>{{ "Daily" if attempt.is_daily else "Practice" }}</td>
+                  <td>{{ attempt.score }} / {{ attempt.total_questions }}</td>
+                  <td>
+                    <span class="badge {{ 'badge-success' if attempt.percentage >= 60 else 'badge-warning' }}">
+                      {{ attempt.percentage }}%
+                    </span>
+                  </td>
+                  <td>{{ attempt.completed_at.strftime("%d %b %Y, %H:%M") }}</td>
+                  <td>
+                    <a class="btn btn-ghost btn-xs" href="{{ url_for('skillforge.attempt_result', attempt_id=attempt.id) }}">Review</a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </article>
+    {% else %}
+      <div class="empty-state">
+        <h2>No practice history yet</h2>
+        <p>Your SkillForge attempts will appear here once you submit a practice set.</p>
+        <div class="dash-actions">
+          <a class="btn btn-ghost" href="{{ url_for('skillforge.daily') }}">Daily practice</a>
+          <a class="btn btn-primary" href="{{ url_for('skillforge.index') }}">Choose a subject</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

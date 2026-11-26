@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz History — QuizCraft{% endblock %}
+{% block body_class %}dashboard-page{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+  <div class="container">
+    <header class="dash-head">
+      <div>
+        <span class="eyebrow">Student workspace</span>
+        <h1>Your quiz history</h1>
+        <p>Every quiz you have submitted, newest first. Open a result to review your answers.</p>
+      </div>
+      <div class="dash-actions">
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('student.leaderboard') }}">Leaderboard</a>
+        <a class="btn btn-primary btn-sm" href="{{ url_for('student.quizzes') }}">Browse quizzes</a>
+      </div>
+    </header>
+
+    {% include "student/_nav.html" %}
+
+    <div class="stat-grid">
+      <article class="stat-card">
+        <span class="stat-label">Attempts</span>
+        <strong class="stat-value">{{ attempts|length }}</strong>
+        <span class="stat-hint">Submitted quizzes</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Average score</span>
+        <strong class="stat-value">{{ average_score ~ "%" if average_score is not none else "—" }}</strong>
+        <span class="stat-hint">Across all attempts</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Highest score</span>
+        <strong class="stat-value">{{ highest_score ~ "%" if highest_score is not none else "—" }}</strong>
+        <span class="stat-hint">Your personal best</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Quizzes passed</span>
+        <strong class="stat-value">{{ attempts|selectattr("percentage", "ge", 60)|list|length }}</strong>
+        <span class="stat-hint">60% or higher</span>
+      </article>
+    </div>
+
+    {% if attempts %}
+      <article class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>All attempts</h2>
+            <p class="panel-sub">{{ attempts|length }} submitted result{{ "" if attempts|length == 1 else "s" }}.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Quiz</th>
+                <th scope="col">Classroom</th>
+                <th scope="col">Score</th>
+                <th scope="col">Percentage</th>
+                <th scope="col">Completed</th>
+                <th scope="col" class="cell-actions">Result</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for attempt in attempts %}
+                <tr>
+                  <td>
+                    <span class="table-title">{{ attempt.quiz.title }}</span>
+                    <span class="table-sub">Attempt #{{ attempt.id }}</span>
+                  </td>
+                  <td>{{ attempt.quiz.classroom.name }}</td>
+                  <td>{{ attempt.correct_label }}</td>
+                  <td>{{ attempt.percentage }}%</td>
+                  <td>{{ attempt.completed_at.strftime("%d %b %Y, %H:%M") }}</td>
+                  <td class="cell-actions">
+                    <a class="btn btn-ghost btn-xs" href="{{ url_for('student.attempt_result', attempt_id=attempt.id) }}">
+                      View result
+                    </a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </article>
+    {% else %}
+      <article class="panel">
+        <div class="empty-state">
+          <span class="empty-icon" aria-hidden="true">?</span>
+          <h3>No attempts yet</h3>
+          <p>Take a quiz from one of your classrooms and your results will appear here.</p>
+          <a class="btn btn-primary" href="{{ url_for('student.quizzes') }}">Browse quizzes</a>
+        </div>
+      </article>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

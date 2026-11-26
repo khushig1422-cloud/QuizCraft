@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}404 — Page not found | QuizCraft{% endblock %}
+
+{% block content %}
+<section class="error-page">
+  <div class="container error-inner">
+    <span class="error-code">404</span>
+    <h1>This page has gone missing</h1>
+    <p>
+      The link may be broken, or the page may have moved. Check the address and
+      try again, or head back to a page you know.
+    </p>
+    <div class="error-actions">
+      <a class="btn btn-primary" href="{{ url_for('public.home') }}">Back to home</a>
+      <a class="btn btn-ghost" href="{{ url_for('public.features') }}">Browse features</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

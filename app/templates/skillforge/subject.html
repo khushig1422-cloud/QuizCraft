@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}{{ subject.name }} — SkillForge{% endblock %}
+{% block body_class %}dashboard-page skillforge-page{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+  <div class="container">
+    <header class="dash-head">
+      <div>
+        <span class="eyebrow">{{ area.name if area else "SkillForge" }}</span>
+        <h1>{{ subject.name }}</h1>
+        <p>{{ subject.description }}</p>
+      </div>
+      <div class="dash-actions">
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('skillforge.index') }}">All subjects</a>
+        <a class="btn btn-primary btn-sm" href="{{ url_for('skillforge.daily') }}">Daily practice</a>
+      </div>
+    </header>
+
+    <div class="sf-session-note">
+      Each practice session contains <strong>15 questions</strong> (minimum 10)
+      from the level you choose. Topic filters never mix another subject or
+      level.
+    </div>
+
+    {% include "student/_nav.html" %}
+    {% include "skillforge/_nav.html" %}
+
+    {% if performance %}
+      <div class="sf-subject-summary">
+        <div>
+          <span class="stat-label">Your {{ subject.name }} accuracy</span>
+          <strong class="sf-summary-value">{{ performance.accuracy }}%</strong>
+          <span class="stat-hint">{{ performance.correct }} correct out of {{ performance.total }} questions</span>
+        </div>
+        <div class="sf-progress" aria-hidden="true">
+          <span class="sf-progress-fill" data-progress="{{ performance.accuracy }}"></span>
+        </div>
+        <span class="sf-chip">{{ performance.attempts }} attempt{{ "" if performance.attempts == 1 else "s" }}</span>
+      </div>
+    {% endif %}
+
+    <div class="sf-level-grid">
+      {% for level in subject.levels %}
+        {% set count = counts.get(level.slug, 0) %}
+        {% set level_topics = topics.get(level.slug, []) %}
+        <article class="sf-level-card">
+          <div class="sf-level-head">
+            <div>
+              <h2>{{ level.name }}</h2>
+              <p>{{ level.blurb }}</p>
+            </div>
+            <span class="sf-chip">{{ count }} question{{ "" if count == 1 else "s" }}</span>
+          </div>
+
+          {% if level_topics %}
+            <div class="sf-topic-list" aria-label="Topics in {{ level.name }}">
+              <span class="sf-topic-label">Topics</span>
+              {% for topic in level_topics %}
+                <a
+                  class="sf-topic"
+                  href="{{ url_for('skillforge.practice', subject_slug=subject.slug, level_slug=level.slug, topic=topic) }}"
+                >{{ topic }}</a>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="sf-muted">Topics will appear when questions are added.</p>
+          {% endif %}
+
+          <div class="sf-level-actions">
+            <a class="btn btn-primary btn-sm" href="{{ url_for('skillforge.practice', subject_slug=subject.slug, level_slug=level.slug) }}">
+              Practise {{ level.name }}
+            </a>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+
+    <div class="dash-security-note sf-security-note">
+      <span aria-hidden="true">✓</span>
+      SkillForge practice results are stored separately from classroom quiz results.
+      They never affect your classroom leaderboard.
+    </div>
+  </div>
+</section>
+{% endblock %}

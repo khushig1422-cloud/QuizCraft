@@ -1,0 +1,47 @@
+{% set endpoint = request.endpoint or "" %}
+{% set active_section =
+  "skillforge" if endpoint.startswith("skillforge.")
+  else "join" if endpoint == "student.join"
+  else "quizzes" if endpoint.startswith("student.quiz")
+  else "history" if endpoint in ("student.history", "student.attempt_result")
+  else "leaderboard" if endpoint == "student.leaderboard"
+  else "profile" if endpoint == "student.profile"
+  else "dashboard"
+%}
+<nav class="dash-tabs" aria-label="Student sections">
+  <a
+    class="dash-tab {% if active_section == 'dashboard' %}is-active{% endif %}"
+    href="{{ url_for('student.dashboard') }}"
+    {% if active_section == 'dashboard' %}aria-current="page"{% endif %}
+  >Overview</a>
+  <a
+    class="dash-tab {% if active_section == 'skillforge' %}is-active{% endif %}"
+    href="{{ url_for('skillforge.index') }}"
+    {% if active_section == 'skillforge' %}aria-current="page"{% endif %}
+  >SkillForge</a>
+  <a
+    class="dash-tab {% if active_section == 'join' %}is-active{% endif %}"
+    href="{{ url_for('student.join') }}"
+    {% if active_section == 'join' %}aria-current="page"{% endif %}
+  >Join classroom</a>
+  <a
+    class="dash-tab {% if active_section == 'quizzes' %}is-active{% endif %}"
+    href="{{ url_for('student.quizzes') }}"
+    {% if active_section == 'quizzes' %}aria-current="page"{% endif %}
+  >Quizzes</a>
+  <a
+    class="dash-tab {% if active_section == 'history' %}is-active{% endif %}"
+    href="{{ url_for('student.history') }}"
+    {% if active_section == 'history' %}aria-current="page"{% endif %}
+  >History</a>
+  <a
+    class="dash-tab {% if active_section == 'leaderboard' %}is-active{% endif %}"
+    href="{{ url_for('student.leaderboard') }}"
+    {% if active_section == 'leaderboard' %}aria-current="page"{% endif %}
+  >Leaderboard</a>
+  <a
+    class="dash-tab {% if active_section == 'profile' %}is-active{% endif %}"
+    href="{{ url_for('student.profile') }}"
+    {% if active_section == 'profile' %}aria-current="page"{% endif %}
+  >Profile</a>
+</nav>

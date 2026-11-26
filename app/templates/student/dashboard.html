@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard — QuizCraft{% endblock %}
+{% block body_class %}dashboard-page{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+  <div class="container">
+    <header class="dash-head">
+      <div>
+        <span class="eyebrow">Student dashboard</span>
+        <h1>Welcome back, {{ user.name.split()[0] }}.</h1>
+        <p>Join classrooms, take quizzes and track your progress — everything is connected to your student account.</p>
+      </div>
+      <div class="dash-actions">
+        <span class="badge badge-success">{{ user.status_label }}</span>
+        <span class="badge badge-role">{{ user.role_label }}</span>
+      </div>
+    </header>
+
+    {% include "student/_nav.html" %}
+
+    <div class="stat-grid">
+      <article class="stat-card">
+        <span class="stat-label">Available quizzes</span>
+        <strong class="stat-value">{{ available_quiz_count }}</strong>
+        <span class="stat-hint">In your classrooms</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Quizzes attempted</span>
+        <strong class="stat-value">{{ attempted_count }}</strong>
+        <span class="stat-hint">Different quizzes tried</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Attempts completed</span>
+        <strong class="stat-value">{{ completed_count }}</strong>
+        <span class="stat-hint">Submitted results</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Average score</span>
+        <strong class="stat-value">{{ average_score ~ "%" if average_score is not none else "—" }}</strong>
+        <span class="stat-hint">
+          {% if highest_score is not none %}Best {{ highest_score }}%{% else %}No results yet{% endif %}
+        </span>
+      </article>
+    </div>
+
+    <section class="learning-hubs" aria-label="Your learning spaces">
+      <article class="hub-card hub-classroom">
+        <div class="hub-head">
+          <span class="hub-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 10.5 12 4l9 6.5"></path>
+              <path d="M5 10v9h14v-9"></path>
+              <path d="M9 19v-5h6v5"></path>
+            </svg>
+          </span>
+          <div>
+            <span class="eyebrow">Classroom quizzes</span>
+            <h2>My Classrooms</h2>
+            <p>Teacher-managed classrooms, quizzes, results and the class leaderboard.</p>
+          </div>
+          <span class="badge badge-purple">{{ joined_classrooms|length }} joined</span>
+        </div>
+        <div class="hub-actions">
+          <a class="hub-link" href="{{ url_for('student.join') }}">Join classroom</a>
+          <a class="hub-link" href="{{ url_for('student.quizzes') }}">View quizzes</a>
+          <a class="hub-link" href="{{ url_for('student.quizzes') }}">Start quiz</a>
+          <a class="hub-link" href="{{ url_for('student.history') }}">Quiz history</a>
+          <a class="hub-link" href="{{ url_for('student.leaderboard') }}">Leaderboard</a>
+          <a class="hub-link" href="{{ url_for('student.profile') }}">Profile</a>
+        </div>
+      </article>
+
+      <article class="hub-card hub-skillforge">
+        <div class="hub-head">
+          <span class="hub-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"></path>
+            </svg>
+          </span>
+          <div>
+            <span class="eyebrow">Independent practice</span>
+            <h2>SkillForge Practice</h2>
+            <p>Practise Physics, Chemistry, Mathematics and programming at your own pace — no classroom needed.</p>
+          </div>
+          <span class="badge badge-cyan">Always available</span>
+        </div>
+        <div class="hub-stats">
+          <div><strong>{{ skillforge_stats.streak }}</strong><span>day streak</span></div>
+          <div><strong>{{ skillforge_stats.attempts }}</strong><span>attempts</span></div>
+          <div><strong>{{ skillforge_stats.average ~ "%" if skillforge_stats.average is not none else "—" }}</strong><span>accuracy</span></div>
+        </div>
+        <div class="hub-actions hub-actions-sf">
+          <a class="hub-link hub-link-primary" href="{{ url_for('skillforge.index') }}">Open SkillForge</a>
+          <a class="hub-link" href="{{ url_for('skillforge.daily') }}">Daily practice</a>
+          <a class="hub-link" href="{{ url_for('skillforge.progress') }}">My progress</a>
+          <a class="hub-link" href="{{ url_for('skillforge.history') }}">Practice history</a>
+        </div>
+      </article>
+    </section>
+
+    <article class="panel student-classrooms-panel">
+      <div class="panel-head">
+        <div>
+          <h2>Your classrooms</h2>
+          <p class="panel-sub">Classrooms you joined with a code or invitation link.</p>
+        </div>
+        <div class="dash-actions">
+          <span class="badge badge-purple">{{ joined_classrooms|length }} joined</span>
+          <a class="btn btn-ghost btn-xs" href="{{ url_for('student.join') }}">Join classroom</a>
+        </div>
+      </div>
+
+      {% if joined_classrooms %}
+        <ul class="workspace-list">
+          {% for classroom in joined_classrooms %}
+            <li>
+              <div class="workspace-list-main">
+                <a href="{{ url_for('student.quizzes', classroom_id=classroom.id) }}">
+                  {{ classroom.name }}
+                </a>
+                <span class="workspace-meta">
+                  {{ classroom.subject or "General" }}
+                  · Teacher {{ classroom.teacher.name }}
+                  · {{ classroom.quiz_count }} quiz{{ "" if classroom.quiz_count == 1 else "zes" }}
+                </span>
+              </div>
+              <a class="btn btn-ghost btn-xs" href="{{ url_for('student.quizzes', classroom_id=classroom.id) }}">
+                View quizzes
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="empty-state empty-state-compact">
+          <h3>No classrooms yet</h3>
+          <p>Enter the code your teacher shared to join your first classroom.</p>
+          <a class="btn btn-primary btn-sm" href="{{ url_for('student.join') }}">Join classroom</a>
+        </div>
+      {% endif %}
+    </article>
+
+    <div class="dash-grid">
+      <article class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Recent quizzes</h2>
+            <p class="panel-sub">Quizzes ready for you to take.</p>
+          </div>
+          <a class="text-link" href="{{ url_for('student.quizzes') }}">View all <span aria-hidden="true">→</span></a>
+        </div>
+
+        {% if recent_quizzes %}
+          <ul class="workspace-list">
+            {% for quiz in recent_quizzes %}
+              <li>
+                <div class="workspace-list-main">
+                  <a href="{{ url_for('student.quiz_detail', quiz_id=quiz.id) }}">{{ quiz.title }}</a>
+                  <span class="workspace-meta">
+                    {{ quiz.classroom.name }} · {{ quiz.question_count }} question{{ "" if quiz.question_count == 1 else "s" }}
+                  </span>
+                </div>
+                <a class="btn btn-primary btn-xs" href="{{ url_for('student.quiz_take', quiz_id=quiz.id) }}">
+                  Start quiz
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="empty-state empty-state-compact">
+            <h3>No quizzes available</h3>
+            <p>Join a classroom with quizzes to see them here.</p>
+            <a class="btn btn-primary btn-sm" href="{{ url_for('student.quizzes') }}">View quizzes</a>
+          </div>
+        {% endif %}
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Recent results</h2>
+            <p class="panel-sub">Your latest submitted attempts.</p>
+          </div>
+          <a class="text-link" href="{{ url_for('student.history') }}">Full history <span aria-hidden="true">→</span></a>
+        </div>
+
+        {% if recent_attempts %}
+          <ul class="workspace-list">
+            {% for attempt in recent_attempts %}
+              <li>
+                <div class="workspace-list-main">
+                  <a href="{{ url_for('student.attempt_result', attempt_id=attempt.id) }}">
+                    {{ attempt.quiz.title }}
+                  </a>
+                  <span class="workspace-meta">
+                    {{ attempt.score }} / {{ attempt.total_questions }} correct
+                    · {{ attempt.completed_at.strftime("%d %b %Y") }}
+                  </span>
+                </div>
+                <span class="badge {{ 'badge-success' if attempt.percentage >= 60 else 'badge-warning' }}">
+                  {{ attempt.percentage }}%
+                </span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="empty-state empty-state-compact">
+            <h3>No results yet</h3>
+            <p>Your quiz results will appear as soon as you submit one.</p>
+            <a class="btn btn-primary btn-sm" href="{{ url_for('student.quizzes') }}">Start a quiz</a>
+          </div>
+        {% endif %}
+      </article>
+    </div>
+
+    <div class="dash-grid">
+      <article class="panel">
+        <div class="panel-head">
+          <h2>Account details</h2>
+          <span class="badge badge-muted">Verified</span>
+        </div>
+        <dl class="detail-list">
+          <div><dt>Full name</dt><dd>{{ user.name }}</dd></div>
+          <div><dt>Email address</dt><dd>{{ user.email }}</dd></div>
+          <div><dt>Account type</dt><dd>{{ user.role_label }}</dd></div>
+          <div><dt>Member since</dt><dd>{{ user.created_at.strftime("%d %b %Y") }}</dd></div>
+        </dl>
+        <p class="panel-note">
+          Need to change something? Open your profile to update your name, school,
+          grade level or password.
+        </p>
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('student.profile') }}">Edit profile</a>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <h2>How it works</h2>
+          <span class="badge badge-purple">Quick guide</span>
+        </div>
+        <ol class="guide-list">
+          <li><span>1</span> Join a classroom using the code from your teacher.</li>
+          <li><span>2</span> Browse the quizzes available in that classroom.</li>
+          <li><span>3</span> Answer every question and submit your attempt.</li>
+          <li><span>4</span> Review your result and climb the leaderboard.</li>
+        </ol>
+      </article>
+    </div>
+
+    <div class="dash-security-note">
+      <span aria-hidden="true">✓</span>
+      This page is only available to your own active student account. Teacher and
+      administrator areas are blocked for students on the server.
+    </div>
+  </div>
+</section>
+{% endblock %}

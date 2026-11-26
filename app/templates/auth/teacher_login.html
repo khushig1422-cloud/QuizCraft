@@ -1,0 +1,51 @@
+{% extends "auth/_auth_base.html" %}
+{% from "auth/_form_fields.html" import field %}
+
+{% block title %}Teacher login — QuizCraft{% endblock %}
+
+{% block auth_aside %}
+  <span class="eyebrow">Teacher portal</span>
+  <h2>Your classroom, organised.</h2>
+  <p>
+    Log in to manage your own classrooms, question bank and quizzes. Your data is
+    isolated from every other teacher on the platform.
+  </p>
+  <ul class="tick-list tick-list-lg">
+    <li>Only your classrooms and students</li>
+    <li>Only your questions and quizzes</li>
+    <li>Reports you can download and share</li>
+  </ul>
+  <div class="auth-aside-note auth-aside-note-warning">
+    <strong>Pending approval?</strong>
+    <span>You can log in after an administrator approves your application.</span>
+  </div>
+{% endblock %}
+
+{% block auth_kicker %}Teacher login{% endblock %}
+{% block auth_heading %}Welcome back{% endblock %}
+{% block auth_sub %}Log in with your approved teacher account.{% endblock %}
+
+{% block auth_content %}
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    <input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
+
+    {{ field(form.email, placeholder="jordan@school.edu", autocomplete="email") }}
+    {{ field(form.password, placeholder="Your password", autocomplete="current-password") }}
+    <p class="field-aside">
+      <a href="{{ url_for('auth.forgot_password', role='teacher') }}">Forgot password?</a>
+    </p>
+
+    <label class="checkbox-row">
+      {{ form.remember() }}
+      <span>{{ form.remember.label.text }}</span>
+    </label>
+
+    {{ form.submit(class="btn btn-primary btn-block btn-lg") }}
+  </form>
+
+  <div class="auth-switch">
+    <p>Not registered yet? <a href="{{ url_for('auth.teacher_signup') }}">Apply for a teacher account</a></p>
+    <p>Student or administrator? <a href="{{ url_for('auth.login') }}">Choose another portal</a></p>
+  </div>
+{% endblock %}

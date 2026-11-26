@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% from "teacher/_form_fields.html" import field %}
+
+{% block title %}Add Question — QuizCraft{% endblock %}
+{% block body_class %}dashboard-page{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+  <div class="container form-container">
+    <header class="dash-head">
+      <div>
+        <span class="eyebrow">
+          <a href="{{ url_for('teacher.quiz_detail', quiz_id=quiz.id) }}">{{ quiz.title }}</a>
+          · New question
+        </span>
+        <h1>Add a question</h1>
+        <p>Write the question, fill all four options, and mark the one correct answer.</p>
+      </div>
+      <div class="dash-actions">
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('teacher.quiz_detail', quiz_id=quiz.id) }}">
+          Back to quiz
+        </a>
+      </div>
+    </header>
+
+    {% include "teacher/_nav.html" %}
+
+    <article class="panel form-panel">
+      <form method="post" action="{{ url_for('teacher.question_new', quiz_id=quiz.id) }}">
+        {{ form.hidden_tag() }}
+
+        {{ field(form.prompt, placeholder="e.g. Which organ pumps blood around the body?", class_name="input textarea") }}
+
+        <fieldset class="option-fieldset">
+          <legend class="field-label">Answer options</legend>
+
+          <div class="option-field {% if form.option_a.errors %}has-error{% endif %}">
+            <span class="option-key">A</span>
+            {{ form.option_a(class="input", placeholder="First option") }}
+          </div>
+          {% for error in form.option_a.errors %}
+            <p class="field-error">{{ error }}</p>
+          {% endfor %}
+
+          <div class="option-field {% if form.option_b.errors %}has-error{% endif %}">
+            <span class="option-key">B</span>
+            {{ form.option_b(class="input", placeholder="Second option") }}
+          </div>
+          {% for error in form.option_b.errors %}
+            <p class="field-error">{{ error }}</p>
+          {% endfor %}
+
+          <div class="option-field {% if form.option_c.errors %}has-error{% endif %}">
+            <span class="option-key">C</span>
+            {{ form.option_c(class="input", placeholder="Third option") }}
+          </div>
+          {% for error in form.option_c.errors %}
+            <p class="field-error">{{ error }}</p>
+          {% endfor %}
+
+          <div class="option-field {% if form.option_d.errors %}has-error{% endif %}">
+            <span class="option-key">D</span>
+            {{ form.option_d(class="input", placeholder="Fourth option") }}
+          </div>
+          {% for error in form.option_d.errors %}
+            <p class="field-error">{{ error }}</p>
+          {% endfor %}
+        </fieldset>
+
+        {{ field(form.correct_option) }}
+        {{ field(form.explanation, placeholder="Why is this answer correct? (optional)", class_name="input textarea") }}
+
+        <div class="form-actions">
+          <a class="btn btn-ghost" href="{{ url_for('teacher.quiz_detail', quiz_id=quiz.id) }}">Cancel</a>
+          {{ form.submit(class="btn btn-primary") }}
+        </div>
+      </form>
+    </article>
+
+    <div class="dash-security-note">
+      <span aria-hidden="true">✓</span>
+      All four options are required and must be different. Exactly one option is
+      saved as the correct answer.
+    </div>
+  </div>
+</section>
+{% endblock %}

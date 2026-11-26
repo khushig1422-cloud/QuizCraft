@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}My Quizzes — QuizCraft{% endblock %}
+{% block body_class %}dashboard-page{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+  <div class="container">
+    <header class="dash-head">
+      <div>
+        <span class="eyebrow">Student workspace</span>
+        <h1>Your quizzes</h1>
+        <p>Quizzes from every classroom you have joined. Open one to review it or start a new attempt.</p>
+      </div>
+      <div class="dash-actions">
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('student.join') }}">Join classroom</a>
+        <a class="btn btn-primary btn-sm" href="{{ url_for('student.history') }}">Quiz history</a>
+      </div>
+    </header>
+
+    {% include "student/_nav.html" %}
+
+    {% if classrooms %}
+      <div class="filter-row" aria-label="Filter quizzes by classroom">
+        <a
+          class="filter-chip {% if not selected_classroom %}is-active{% endif %}"
+          href="{{ url_for('student.quizzes') }}"
+        >All classrooms</a>
+        {% for classroom in classrooms %}
+          <a
+            class="filter-chip {% if selected_classroom and selected_classroom.id == classroom.id %}is-active{% endif %}"
+            href="{{ url_for('student.quizzes', classroom_id=classroom.id) }}"
+          >{{ classroom.name }}</a>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if quizzes %}
+      <div class="entity-grid">
+        {% for quiz in quizzes %}
+          <article class="entity-card">
+            <div class="entity-card-head">
+              <div>
+                <span class="badge badge-purple">{{ quiz.classroom.name }}</span>
+                <h2>
+                  <a href="{{ url_for('student.quiz_detail', quiz_id=quiz.id) }}">{{ quiz.title }}</a>
+                </h2>
+              </div>
+              <span class="badge badge-muted">
+                {{ quiz.question_count }} question{{ "" if quiz.question_count == 1 else "s" }}
+              </span>
+            </div>
+
+            {% if quiz.description %}
+              <p class="entity-description">{{ quiz.description }}</p>
+            {% endif %}
+
+            <dl class="entity-meta">
+              <div><dt>Teacher</dt><dd>{{ quiz.teacher.name }}</dd></div>
+              <div><dt>Classroom code</dt><dd>{{ quiz.classroom.code }}</dd></div>
+              <div><dt>Time limit</dt><dd>{{ quiz.time_limit_minutes ~ " min" if quiz.time_limit_minutes else "None" }}</dd></div>
+              <div><dt>Added</dt><dd>{{ quiz.created_at.strftime("%d %b %Y") }}</dd></div>
+            </dl>
+
+            <div class="entity-actions">
+              <a class="btn btn-ghost btn-sm" href="{{ url_for('student.quiz_detail', quiz_id=quiz.id) }}">
+                View quiz
+              </a>
+              {% if quiz.question_count %}
+                <a class="btn btn-primary btn-sm" href="{{ url_for('student.quiz_take', quiz_id=quiz.id) }}">
+                  Start quiz
+                </a>
+              {% else %}
+                <span class="badge badge-warning">No questions yet</span>
+              {% endif %}
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% elif classrooms %}
+      <article class="panel">
+        <div class="empty-state">
+          <span class="empty-icon" aria-hidden="true">?</span>
+          <h3>No quizzes here yet</h3>
+          <p>
+            {% if selected_classroom %}
+              {{ selected_classroom.name }} does not have any quizzes yet. Try another classroom.
+            {% else %}
+              Your teachers have not added any quizzes to your classrooms yet.
+            {% endif %}
+          </p>
+          <a class="btn btn-primary" href="{{ url_for('student.dashboard') }}">Back to dashboard</a>
+        </div>
+      </article>
+    {% else %}
+      <article class="panel">
+        <div class="empty-state">
+          <span class="empty-icon" aria-hidden="true">+</span>
+          <h3>Join a classroom first</h3>
+          <p>Quizzes appear here once you join a classroom with your teacher's code.</p>
+          <a class="btn btn-primary" href="{{ url_for('student.join') }}">Join a classroom</a>
+        </div>
+      </article>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

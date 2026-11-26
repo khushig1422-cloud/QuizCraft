@@ -1,0 +1,51 @@
+{% extends "auth/_auth_base.html" %}
+{% from "auth/_form_fields.html" import field %}
+
+{% block title %}Student login — QuizCraft{% endblock %}
+
+{% block auth_aside %}
+  <span class="eyebrow">Student portal</span>
+  <h2>Pick up where you left off.</h2>
+  <p>
+    Log in to see your quizzes, classroom activity and progress. Your account only
+    ever shows your own work.
+  </p>
+  <ul class="tick-list tick-list-lg">
+    <li>Resume available quizzes</li>
+    <li>Review previous results and explanations</li>
+    <li>Check your place on the leaderboard</li>
+  </ul>
+  <div class="auth-aside-note">
+    <strong>Private by design</strong>
+    <span>Students cannot open teacher or administrator pages.</span>
+  </div>
+{% endblock %}
+
+{% block auth_kicker %}Student login{% endblock %}
+{% block auth_heading %}Welcome back{% endblock %}
+{% block auth_sub %}Log in with the student account you created.{% endblock %}
+
+{% block auth_content %}
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    <input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
+
+    {{ field(form.email, placeholder="alex@example.com", autocomplete="email") }}
+    {{ field(form.password, placeholder="Your password", autocomplete="current-password") }}
+    <p class="field-aside">
+      <a href="{{ url_for('auth.forgot_password', role='student') }}">Forgot password?</a>
+    </p>
+
+    <label class="checkbox-row">
+      {{ form.remember() }}
+      <span>{{ form.remember.label.text }}</span>
+    </label>
+
+    {{ form.submit(class="btn btn-primary btn-block btn-lg") }}
+  </form>
+
+  <div class="auth-switch">
+    <p>New to QuizCraft? <a href="{{ url_for('auth.student_signup') }}">Create a student account</a></p>
+    <p>Teacher or administrator? <a href="{{ url_for('auth.login') }}">Choose another portal</a></p>
+  </div>
+{% endblock %}

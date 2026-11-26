@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "student/_form_fields.html" import field %}
+
+{% block title %}Join a Classroom — QuizCraft{% endblock %}
+{% block body_class %}dashboard-page{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+  <div class="container form-container">
+    <header class="dash-head">
+      <div>
+        <span class="eyebrow">Student workspace</span>
+        <h1>Join a classroom</h1>
+        <p>Enter the code your teacher shared. You can also open the invitation link directly.</p>
+      </div>
+    </header>
+
+    {% include "student/_nav.html" %}
+
+    <article class="panel form-panel">
+      <form method="post" action="{{ url_for('student.join') }}">
+        {{ form.hidden_tag() }}
+
+        {{ field(form.code, placeholder="e.g. J3WH7JVY") }}
+
+        <div class="form-actions">
+          <a class="btn btn-ghost" href="{{ url_for('student.dashboard') }}">Cancel</a>
+          {{ form.submit(class="btn btn-primary") }}
+        </div>
+      </form>
+    </article>
+
+    <div class="dash-security-note">
+      <span aria-hidden="true">✓</span>
+      The code connects this classroom to your own student account. You can join
+      each classroom once.
+    </div>
+  </div>
+</section>
+{% endblock %}

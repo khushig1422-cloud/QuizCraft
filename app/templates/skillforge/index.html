@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}SkillForge Practice — QuizCraft{% endblock %}
+{% block body_class %}dashboard-page skillforge-page{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+  <div class="container">
+    <header class="dash-head">
+      <div>
+        <span class="eyebrow">SkillForge practice</span>
+        <h1>Practice beyond the classroom.</h1>
+        <p>
+          Choose a subject and level, answer a full session of 15 questions, and
+          get instant explanations. SkillForge is available to every student
+          account, whether or not you have joined a classroom.
+        </p>
+      </div>
+      <div class="dash-actions">
+        <a class="btn btn-primary btn-sm" href="{{ url_for('skillforge.daily') }}">Daily practice</a>
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('skillforge.progress') }}">My progress</a>
+      </div>
+    </header>
+
+    {% include "student/_nav.html" %}
+    {% include "skillforge/_nav.html" %}
+
+    <div class="stat-grid sf-stat-grid">
+      <article class="stat-card">
+        <span class="stat-label">Daily streak</span>
+        <strong class="stat-value">{{ stats.streak }}</strong>
+        <span class="stat-hint">Consecutive practice days</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Practice attempts</span>
+        <strong class="stat-value">{{ stats.attempts }}</strong>
+        <span class="stat-hint">Saved in SkillForge only</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Average accuracy</span>
+        <strong class="stat-value">{{ stats.average ~ "%" if stats.average is not none else "—" }}</strong>
+        <span class="stat-hint">Across every practice attempt</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Questions practised</span>
+        <strong class="stat-value">{{ stats.questions_answered }}</strong>
+        <span class="stat-hint">{{ stats.correct_answers }} answered correctly</span>
+      </article>
+    </div>
+
+    {% for area in areas %}
+      <section class="sf-area" aria-labelledby="sf-area-{{ area.slug }}">
+        <div class="sf-area-head">
+          <div>
+            <span class="eyebrow">{{ "Science" if area.slug == "science" else "Programming" }}</span>
+            <h2 id="sf-area-{{ area.slug }}">{{ area.name }}</h2>
+            <p>{{ area.blurb }}</p>
+          </div>
+          <span class="sf-chip">{{ area.subjects|length }} subject{{ "" if area.subjects|length == 1 else "s" }}</span>
+        </div>
+
+        <div class="sf-subject-grid">
+          {% for subject in area.subjects %}
+            {% set counts = subject_counts.get(subject.slug, {"total": 0, "levels": {}}) %}
+            <a class="sf-subject-card" href="{{ url_for('skillforge.subject', subject_slug=subject.slug) }}">
+              <span class="sf-subject-icon" aria-hidden="true">
+                {% if area.slug == "science" %}
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 3h6M10 3v5l-5 9a3 3 0 0 0 2.6 4.5h8.8A3 3 0 0 0 19 17l-5-9V3"></path>
+                    <path d="M7.5 14h9"></path>
+                  </svg>
+                {% else %}
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M8 9l-3 3 3 3M16 9l3 3-3 3M13 5l-2 14"></path>
+                  </svg>
+                {% endif %}
+              </span>
+              <span class="sf-subject-body">
+                <strong>{{ subject.name }}</strong>
+                <small>{{ subject.description }}</small>
+              </span>
+              <span class="sf-subject-meta">
+                <span>{{ subject.levels|length }} level{{ "" if subject.levels|length == 1 else "s" }}</span>
+                <span>{{ counts.total }} question{{ "" if counts.total == 1 else "s" }}</span>
+              </span>
+              <span class="sf-subject-arrow" aria-hidden="true">→</span>
+            </a>
+          {% endfor %}
+        </div>
+      </section>
+    {% endfor %}
+
+    <div class="dash-grid">
+      <article class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Recent SkillForge attempts</h2>
+            <p class="panel-sub">Your latest independent practice results.</p>
+          </div>
+          <a class="text-link" href="{{ url_for('skillforge.history') }}">Full history <span aria-hidden="true">→</span></a>
+        </div>
+
+        {% if recent_attempts %}
+          <ul class="workspace-list">
+            {% for attempt in recent_attempts %}
+              <li>
+                <div class="workspace-list-main">
+                  <a href="{{ url_for('skillforge.attempt_result', attempt_id=attempt.id) }}">
+                    {{ attempt.subject_name }} · {{ attempt.level_name }}
+                  </a>
+                  <span class="workspace-meta">
+                    {{ "Daily practice" if attempt.is_daily else "Practice" }}
+                    · {{ attempt.score }} / {{ attempt.total_questions }} correct
+                    · {{ attempt.completed_at.strftime("%d %b %Y") }}
+                  </span>
+                </div>
+                <span class="badge {{ 'badge-success' if attempt.percentage >= 60 else 'badge-warning' }}">
+                  {{ attempt.percentage }}%
+                </span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="empty-state empty-state-compact">
+            <h3>No SkillForge attempts yet</h3>
+            <p>Pick any subject above or start with a mixed daily practice set.</p>
+            <a class="btn btn-primary btn-sm" href="{{ url_for('skillforge.daily') }}">Start daily practice</a>
+          </div>
+        {% endif %}
+      </article>
+
+      <article class="panel sf-note-panel">
+        <div class="panel-head">
+          <h2>About the question bank</h2>
+          <span class="badge badge-cyan">Transparent</span>
+        </div>
+        <p class="panel-note">
+          Every subject and level is stocked with at least
+          <strong>15 labelled sample questions</strong>, so no session starts
+          with only one or two items. Sample rows are clearly marked as sample
+          and are never presented as AI output.
+        </p>
+        <p class="panel-note">
+          AI generation is not configured until you add
+          <code>SKILLFORGE_AI_PROVIDER</code>, <code>SKILLFORGE_AI_API_KEY</code>
+          and <code>SKILLFORGE_AI_MODEL</code>. Then run
+          <code>flask --app run.py skillforge-refresh</code> (default: 15 valid
+          questions per pair, skipped if already refreshed today).
+        </p>
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('skillforge.progress') }}">See subject performance</a>
+      </article>
+    </div>
+  </div>
+</section>
+{% endblock %}

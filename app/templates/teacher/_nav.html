@@ -1,0 +1,23 @@
+{% set endpoint = request.endpoint or "" %}
+{% set active_section =
+  "classrooms" if endpoint.startswith("teacher.classroom")
+  else "quizzes" if endpoint.startswith("teacher.quiz") or endpoint.startswith("teacher.question")
+  else "dashboard"
+%}
+<nav class="dash-tabs" aria-label="Teacher sections">
+  <a
+    class="dash-tab {% if active_section == 'dashboard' %}is-active{% endif %}"
+    href="{{ url_for('teacher.dashboard') }}"
+    {% if active_section == 'dashboard' %}aria-current="page"{% endif %}
+  >Overview</a>
+  <a
+    class="dash-tab {% if active_section == 'classrooms' %}is-active{% endif %}"
+    href="{{ url_for('teacher.classrooms') }}"
+    {% if active_section == 'classrooms' %}aria-current="page"{% endif %}
+  >Classrooms</a>
+  <a
+    class="dash-tab {% if active_section == 'quizzes' %}is-active{% endif %}"
+    href="{{ url_for('teacher.quizzes') }}"
+    {% if active_section == 'quizzes' %}aria-current="page"{% endif %}
+  >Quizzes</a>
+</nav>

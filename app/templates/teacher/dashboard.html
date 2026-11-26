@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+
+{% block title %}Teacher Dashboard — QuizCraft{% endblock %}
+{% block body_class %}dashboard-page{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+  <div class="container">
+    <header class="dash-head">
+      <div>
+        <span class="eyebrow">Teacher dashboard</span>
+        <h1>Welcome back, {{ user.name.split()[0] }}.</h1>
+        <p>Your teacher account is approved. Build classrooms, quizzes and questions from this workspace.</p>
+      </div>
+      <div class="dash-actions">
+        <a class="btn btn-primary btn-sm" href="{{ url_for('teacher.classroom_new') }}">
+          Create classroom
+        </a>
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('teacher.quiz_new') }}">
+          Create quiz
+        </a>
+      </div>
+    </header>
+
+    {% include "teacher/_nav.html" %}
+
+    <div class="stat-grid">
+      <article class="stat-card">
+        <span class="stat-label">Classrooms</span>
+        <strong class="stat-value">{{ classroom_count }}</strong>
+        <span class="stat-hint">Created by you</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Students</span>
+        <strong class="stat-value">{{ student_count }}</strong>
+        <span class="stat-hint">Joined your classrooms</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Quizzes created</span>
+        <strong class="stat-value">{{ quiz_count }}</strong>
+        <span class="stat-hint">Across your classrooms</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Questions written</span>
+        <strong class="stat-value">{{ question_count }}</strong>
+        <span class="stat-hint">Four-option MCQ questions</span>
+      </article>
+    </div>
+
+    <div class="quick-actions">
+      <a class="action-card" href="{{ url_for('teacher.classroom_new') }}">
+        <span class="action-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 21h18"></path>
+            <path d="M5 21V7l8-4 8 4v14"></path>
+            <path d="M9 21v-6h6v6"></path>
+          </svg>
+        </span>
+        <span>
+          <strong>Create classroom</strong>
+          <small>Add a class and generate a joining code.</small>
+        </span>
+        <span class="action-arrow" aria-hidden="true">→</span>
+      </a>
+
+      <a class="action-card" href="{{ url_for('teacher.quiz_new') }}">
+        <span class="action-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4"></path>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+          </svg>
+        </span>
+        <span>
+          <strong>Create quiz</strong>
+          <small>Save a quiz to one of your classrooms.</small>
+        </span>
+        <span class="action-arrow" aria-hidden="true">→</span>
+      </a>
+
+      <a class="action-card" href="{{ url_for('teacher.quizzes') }}">
+        <span class="action-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 6h13M8 12h13M8 18h13"></path>
+            <path d="M3 6h.01M3 12h.01M3 18h.01"></path>
+          </svg>
+        </span>
+        <span>
+          <strong>Add questions</strong>
+          <small>Open a quiz and write four-option MCQs.</small>
+        </span>
+        <span class="action-arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+
+    <div class="dash-grid">
+      <article class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Your classrooms</h2>
+            <p class="panel-sub">Each classroom has its own code and invitation link.</p>
+          </div>
+          <a class="text-link" href="{{ url_for('teacher.classrooms') }}">View all <span aria-hidden="true">→</span></a>
+        </div>
+
+        {% if recent_classrooms %}
+          <ul class="workspace-list">
+            {% for classroom in recent_classrooms %}
+              <li>
+                <div class="workspace-list-main">
+                  <a href="{{ url_for('teacher.classroom_detail', classroom_id=classroom.id) }}">
+                    {{ classroom.name }}
+                  </a>
+                  <span class="workspace-meta">
+                    Code <strong>{{ classroom.code }}</strong>
+                    · {{ classroom.quiz_count }} quiz{{ "" if classroom.quiz_count == 1 else "zes" }}
+                    · {{ classroom.student_count }} student{{ "" if classroom.student_count == 1 else "s" }}
+                  </span>
+                </div>
+                <a class="btn btn-ghost btn-xs" href="{{ url_for('teacher.classroom_detail', classroom_id=classroom.id) }}">
+                  Open
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="empty-state empty-state-compact">
+            <h3>No classrooms yet</h3>
+            <p>Create your first classroom to start inviting students.</p>
+            <a class="btn btn-primary btn-sm" href="{{ url_for('teacher.classroom_new') }}">Create classroom</a>
+          </div>
+        {% endif %}
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Your quizzes</h2>
+            <p class="panel-sub">Open a quiz to add or review its questions.</p>
+          </div>
+          <a class="text-link" href="{{ url_for('teacher.quizzes') }}">View all <span aria-hidden="true">→</span></a>
+        </div>
+
+        {% if recent_quizzes %}
+          <ul class="workspace-list">
+            {% for quiz in recent_quizzes %}
+              <li>
+                <div class="workspace-list-main">
+                  <a href="{{ url_for('teacher.quiz_detail', quiz_id=quiz.id) }}">
+                    {{ quiz.title }}
+                  </a>
+                  <span class="workspace-meta">
+                    {{ quiz.classroom.name }} · {{ quiz.question_count }} question{{ "" if quiz.question_count == 1 else "s" }}
+                  </span>
+                </div>
+                <a class="btn btn-ghost btn-xs" href="{{ url_for('teacher.question_new', quiz_id=quiz.id) }}">
+                  Add questions
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="empty-state empty-state-compact">
+            <h3>No quizzes yet</h3>
+            <p>Create a classroom, then add your first quiz to it.</p>
+            <a class="btn btn-primary btn-sm" href="{{ url_for('teacher.quiz_new') }}">Create quiz</a>
+          </div>
+        {% endif %}
+      </article>
+    </div>
+
+    <div class="dash-grid">
+      <article class="panel">
+        <div class="panel-head">
+          <h2>Account details</h2>
+          <span class="badge badge-success">Active</span>
+        </div>
+        <dl class="detail-list">
+          <div><dt>Full name</dt><dd>{{ user.name }}</dd></div>
+          <div><dt>Email address</dt><dd>{{ user.email }}</dd></div>
+          {% if user.teacher_profile %}
+            <div><dt>Subject</dt><dd>{{ user.teacher_profile.subject or "Not provided" }}</dd></div>
+            <div><dt>School</dt><dd>{{ user.teacher_profile.school or "Not provided" }}</dd></div>
+          {% endif %}
+        </dl>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <h2>How it works</h2>
+          <span class="badge badge-purple">Quick guide</span>
+        </div>
+        <ol class="guide-list">
+          <li><span>1</span> Create a classroom and share its joining code.</li>
+          <li><span>2</span> Create a quiz inside that classroom.</li>
+          <li><span>3</span> Add four-option questions and mark the correct answer.</li>
+          <li><span>4</span> Open the quiz to review everything you saved.</li>
+        </ol>
+      </article>
+    </div>
+
+    <div class="dash-security-note">
+      <span aria-hidden="true">✓</span>
+      Only you can open and manage your classrooms, quizzes and questions. Every
+      edit is checked against your teacher account on the server.
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,317 @@
+{% extends "base.html" %}
+
+{% block title %}QuizCraft — Turn every quiz into real progress{% endblock %}
+
+{% block content %}
+<!-- ============================= HERO ============================= -->
+<section class="hero">
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        Learn &nbsp;·&nbsp; Compete &nbsp;·&nbsp; Grow
+      </span>
+
+      <h1>
+        Turn every quiz into
+        <span class="grad-text">real progress.</span>
+      </h1>
+
+      <p class="lead">
+        QuizCraft brings classrooms, quizzes and performance insights into one
+        beautiful place. Students practise with confidence, teachers see exactly
+        who needs help, and admins keep the whole platform running smoothly.
+      </p>
+
+      <div class="hero-actions">
+        <a class="btn btn-primary btn-lg" href="{{ url_for('public.features') }}">
+          Explore the features
+          <span class="btn-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="btn btn-ghost btn-lg" href="#how-it-works">How it works</a>
+      </div>
+
+      <dl class="hero-stats">
+        <div>
+          <dt>3</dt>
+          <dd>Role-based dashboards</dd>
+        </div>
+        <div>
+          <dt>Instant</dt>
+          <dd>Automatic grading</dd>
+        </div>
+        <div>
+          <dt>Live</dt>
+          <dd>Class analytics</dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="hero-visual">
+      <div class="hero-orb" aria-hidden="true"></div>
+
+      <article class="quiz-card reveal" aria-hidden="true">
+        <div class="quiz-card-head">
+          <span class="chip chip-live"><span class="live-dot"></span> Live quiz</span>
+          <span class="timer-chip">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="12" cy="13" r="8"></circle>
+              <path d="M12 9v4l2.5 2.5M9 2h6"></path>
+            </svg>
+            04:32
+          </span>
+        </div>
+
+        <p class="quiz-card-meta">Question 3 of 10 <span aria-hidden="true">•</span> Science</p>
+        <h2 class="quiz-card-question">Which planet has the most confirmed moons?</h2>
+
+        <ul class="option-list">
+          <li class="option"><span class="option-key">A</span> Jupiter</li>
+          <li class="option is-selected">
+            <span class="option-key">B</span> Saturn
+            <svg class="option-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 6 9 17l-5-5"></path>
+            </svg>
+          </li>
+          <li class="option"><span class="option-key">C</span> Neptune</li>
+          <li class="option"><span class="option-key">D</span> Uranus</li>
+        </ul>
+
+        <div class="quiz-card-progress">
+          <div class="progress"><span class="progress-fill" data-progress="30"></span></div>
+          <div class="quiz-card-progress-meta">
+            <span>3 of 10 answered</span>
+            <span>30%</span>
+          </div>
+        </div>
+
+        <div class="quiz-card-actions">
+          <span class="btn btn-ghost btn-sm">Previous</span>
+          <span class="btn btn-primary btn-sm">Next question</span>
+        </div>
+      </article>
+
+      <div class="float-card float-card-score reveal">
+        <span class="float-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 17l6-6 4 4 8-8"></path>
+            <path d="M21 7v6h-6"></path>
+          </svg>
+        </span>
+        <div>
+          <strong>87%</strong>
+          <span>Class average</span>
+        </div>
+      </div>
+
+      <div class="float-card float-card-badge reveal">
+        <span class="float-icon float-icon-purple" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"></path>
+            <path d="M7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3"></path>
+          </svg>
+        </span>
+        <div>
+          <strong>Badge unlocked</strong>
+          <span>Perfect streak</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= ROLES ============================= -->
+<section class="section" id="roles">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">One platform, three experiences</span>
+      <h2>A dashboard for the way you learn and teach</h2>
+      <p>
+        Every account gets its own secure space. Students never see teacher tools,
+        teachers only see their own classes, and administrators get the full picture.
+      </p>
+    </div>
+
+    <div class="role-grid">
+      <article class="role-card reveal">
+        <span class="role-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10 12 5 2 10l10 5 10-5Z"></path>
+            <path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"></path>
+          </svg>
+        </span>
+        <h3>Students</h3>
+        <p>Join classrooms with a code or invite link, take timed quizzes and watch your scores climb.</p>
+        <ul class="tick-list">
+          <li>Personal progress dashboard</li>
+          <li>Quiz history and explanations</li>
+          <li>Leaderboards and achievements</li>
+        </ul>
+        <a class="text-link" href="{{ url_for('public.features') }}#students">Student features <span aria-hidden="true">→</span></a>
+      </article>
+
+      <article class="role-card role-card-featured reveal">
+        <span class="role-badge">Most used</span>
+        <span class="role-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"></path>
+            <path d="M9 7h7M9 11h7"></path>
+          </svg>
+        </span>
+        <h3>Teachers</h3>
+        <p>Build question banks, publish quizzes to your classrooms and spot struggling students early.</p>
+        <ul class="tick-list">
+          <li>Classroom codes and invite links</li>
+          <li>Quiz builder with CSV import</li>
+          <li>Class and question-level analytics</li>
+        </ul>
+        <a class="text-link" href="{{ url_for('public.features') }}#teachers">Teacher features <span aria-hidden="true">→</span></a>
+      </article>
+
+      <article class="role-card reveal">
+        <span class="role-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2 4 6v6c0 5 3.4 9.3 8 10 4.6-.7 8-5 8-10V6l-8-4Z"></path>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+        </span>
+        <h3>Administrators</h3>
+        <p>Approve teachers, manage accounts and categories, and monitor the health of the platform.</p>
+        <ul class="tick-list">
+          <li>Teacher approval workflow</li>
+          <li>Platform-wide analytics</li>
+          <li>Secure account management</li>
+        </ul>
+        <a class="text-link" href="{{ url_for('public.features') }}#admins">Admin features <span aria-hidden="true">→</span></a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= FEATURES ============================= -->
+<section class="section section-alt" id="features-preview">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Everything in one place</span>
+      <h2>Built for real classrooms, not just demos</h2>
+      <p>From the first login to the final report, every step is designed to be simple and safe.</p>
+    </div>
+
+    <div class="feature-grid">
+      <article class="feature-card reveal">
+        <span class="feature-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="10" width="16" height="11" rx="2"></rect>
+            <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+          </svg>
+        </span>
+        <h3>Role-based security</h3>
+        <p>Every page and every action is checked on the server, so nobody can reach data that isn't theirs.</p>
+      </article>
+
+      <article class="feature-card reveal">
+        <span class="feature-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+        </span>
+        <h3>Classroom management</h3>
+        <p>Create a class, share a code or invite link, and manage membership without any spreadsheets.</p>
+      </article>
+
+      <article class="feature-card reveal">
+        <span class="feature-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+          </svg>
+        </span>
+        <h3>Powerful quiz builder</h3>
+        <p>Write questions once, reuse them across quizzes, and bulk-upload your question bank from CSV.</p>
+      </article>
+
+      <article class="feature-card reveal">
+        <span class="feature-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="13" r="8"></circle>
+            <path d="M12 9v4l2.5 2.5M9 2h6"></path>
+          </svg>
+        </span>
+        <h3>Timed attempts</h3>
+        <p>Countdown timers are enforced by the backend, so a quiz ends fairly even if the browser is closed.</p>
+      </article>
+
+      <article class="feature-card reveal">
+        <span class="feature-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v18h18"></path>
+            <path d="m7 15 4-4 3 3 5-6"></path>
+          </svg>
+        </span>
+        <h3>Insights that matter</h3>
+        <p>Class averages, question-level difficulty, student progress over time and instant leaderboards.</p>
+      </article>
+
+      <article class="feature-card reveal">
+        <span class="feature-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"></path>
+            <path d="M14 2v6h6M8 13h8M8 17h5"></path>
+          </svg>
+        </span>
+        <h3>Reports you can share</h3>
+        <p>Download clean CSV and Excel reports for parent meetings, staff reviews and personal records.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= HOW IT WORKS ============================= -->
+<section class="section" id="how-it-works">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Simple from day one</span>
+      <h2>How QuizCraft works</h2>
+      <p>No complicated setup. Pick your role, join your class and start learning.</p>
+    </div>
+
+    <ol class="step-grid">
+      <li class="step-card reveal">
+        <span class="step-number">01</span>
+        <h3>Create your account</h3>
+        <p>Students sign up instantly. Teachers register and are approved by an administrator.</p>
+      </li>
+      <li class="step-card reveal">
+        <span class="step-number">02</span>
+        <h3>Join or build a classroom</h3>
+        <p>Students join with a class code or invite link. Teachers create a class in a few clicks.</p>
+      </li>
+      <li class="step-card reveal">
+        <span class="step-number">03</span>
+        <h3>Take quizzes and improve</h3>
+        <p>Answers are graded instantly, with explanations, history and progress tracking after every attempt.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============================= CTA ============================= -->
+<section class="cta-section">
+  <div class="container">
+    <div class="cta-panel reveal">
+      <div>
+        <span class="eyebrow">Ready when you are</span>
+        <h2>Make every quiz count.</h2>
+        <p>QuizCraft is being built step by step, with secure accounts, real classrooms and honest analytics.</p>
+      </div>
+      <div class="cta-actions">
+        <a class="btn btn-primary btn-lg" href="{{ url_for('public.features') }}">See what's included</a>
+        <a class="btn btn-ghost btn-lg" href="{{ url_for('public.contact') }}">Ask a question</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

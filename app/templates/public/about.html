@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}About QuizCraft — Why we build it{% endblock %}
+{% block meta_description %}Learn why QuizCraft exists, the principles behind it, and the technology that keeps it secure.{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="container page-hero-inner">
+    <span class="eyebrow">About QuizCraft</span>
+    <h1>Better questions.<br><span class="grad-text">Better learning.</span></h1>
+    <p class="lead">
+      QuizCraft started with a simple belief: assessment should help people learn,
+      not just produce a score. Every feature is designed to give students clarity,
+      teachers useful insight, and administrators confidence.
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container split-grid">
+    <div>
+      <span class="eyebrow">Our mission</span>
+      <h2>Make classroom assessment feel effortless</h2>
+      <p>
+        Most quiz tools stop at "submit and see a score". QuizCraft goes further.
+        Students get explanations and a record of their progress. Teachers get
+        question-level insight and simple exports. Administrators get safe,
+        role-based control over the whole platform.
+      </p>
+      <p>
+        The platform is built in clear phases so every piece is tested before the
+        next one is added — secure accounts first, then classrooms, quizzes,
+        analytics and the finishing polish.
+      </p>
+      <div class="inline-stats">
+        <div><strong>3</strong><span>separate roles</span></div>
+        <div><strong>17</strong><span>planned tables</span></div>
+        <div><strong>100%</strong><span>server-checked permissions</span></div>
+      </div>
+    </div>
+
+    <aside class="panel">
+      <h3>What you can expect</h3>
+      <ul class="tick-list tick-list-lg">
+        <li>Clear, readable screens on any device</li>
+        <li>Honest grading with explanations</li>
+        <li>Privacy between teachers and classrooms</li>
+        <li>No public administrator signup — ever</li>
+        <li>Progress you can actually see over time</li>
+      </ul>
+      <a class="btn btn-primary btn-block" href="{{ url_for('public.features') }}">Browse all features</a>
+    </aside>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">What we value</span>
+      <h2>Four principles behind every decision</h2>
+    </div>
+
+    <div class="value-grid">
+      <article class="feature-card reveal">
+        <span class="feature-icon" aria-hidden="true">01</span>
+        <h3>Clarity first</h3>
+        <p>Simple navigation, obvious buttons and messages that explain what happened and what to do next.</p>
+      </article>
+      <article class="feature-card reveal">
+        <span class="feature-icon" aria-hidden="true">02</span>
+        <h3>Fair by default</h3>
+        <p>Timers, attempt limits and grading all happen on the server, so every student plays by the same rules.</p>
+      </article>
+      <article class="feature-card reveal">
+        <span class="feature-icon" aria-hidden="true">03</span>
+        <h3>Private by design</h3>
+        <p>Teachers see only their own classrooms. Students see only their own work. Admin routes are protected.</p>
+      </article>
+      <article class="feature-card reveal">
+        <span class="feature-icon" aria-hidden="true">04</span>
+        <h3>Growth over grades</h3>
+        <p>Progress tracking, history and achievements help students focus on improvement, not one bad day.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container split-grid split-grid-reverse">
+    <aside class="panel panel-code">
+      <p class="panel-code-title">Under the hood</p>
+      <ul class="stack-list">
+        <li><span>Backend</span><strong>Python + Flask</strong></li>
+        <li><span>Database</span><strong>SQLite + SQLAlchemy</strong></li>
+        <li><span>Auth</span><strong>Flask-Login + hashed passwords</strong></li>
+        <li><span>Forms</span><strong>Flask-WTF + CSRF tokens</strong></li>
+        <li><span>Exports</span><strong>CSV + Excel (openpyxl)</strong></li>
+        <li><span>Tests</span><strong>pytest</strong></li>
+      </ul>
+    </aside>
+
+    <div>
+      <span class="eyebrow">Built responsibly</span>
+      <h2>A real backend, not a frontend illusion</h2>
+      <p>
+        Permissions, scoring and data updates are handled by Python on the server.
+        JavaScript is used only for interface behaviour like the mobile menu, quiz
+        timers and answer highlighting — never as the only line of defence.
+      </p>
+      <p>
+        That means changing a URL by hand, editing a form in the browser, or
+        resubmitting a quiz cannot bypass the rules.
+      </p>
+      <a class="text-link" href="{{ url_for('public.features') }}#security">Read about security <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Build roadmap</span>
+      <h2>Where the project is today</h2>
+      <p>Each phase is finished and tested before the next one starts.</p>
+    </div>
+
+    <ol class="timeline">
+      <li class="timeline-item is-done">
+        <span class="timeline-dot" aria-hidden="true"></span>
+        <div>
+          <span class="timeline-state">Complete</span>
+          <h3>Phase 1 — Environment</h3>
+          <p>Python environment, Flask and every dependency installed and verified.</p>
+        </div>
+      </li>
+      <li class="timeline-item is-done">
+        <span class="timeline-dot" aria-hidden="true"></span>
+        <div>
+          <span class="timeline-state">Complete</span>
+          <h3>Phase 2 — Foundation</h3>
+          <p>App factory, configuration, theme, public pages and error handling.</p>
+        </div>
+      </li>
+      <li class="timeline-item">
+        <span class="timeline-dot" aria-hidden="true"></span>
+        <div>
+          <span class="timeline-state">Next</span>
+          <h3>Phase 3 — Accounts</h3>
+          <p>Student, teacher and admin login, role guards and teacher approvals.</p>
+        </div>
+      </li>
+      <li class="timeline-item">
+        <span class="timeline-dot" aria-hidden="true"></span>
+        <div>
+          <span class="timeline-state">Planned</span>
+          <h3>Phases 4–10 — Teaching &amp; learning</h3>
+          <p>Dashboards, classrooms, quizzes, analytics, achievements and final polish.</p>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+{% endblock %}

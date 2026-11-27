@@ -1,5 +1,9 @@
 """End-to-end tests for Phase 3 authentication and permissions."""
 
+import logging
+
+import pytest
+
 from app.extensions import db
 from app.models import AccountStatus, TeacherProfile, User, UserRole
 
@@ -55,6 +59,24 @@ def login(client, path, email, password="StudentPass123"):
         data={"email": email, "password": password},
         follow_redirects=False,
     )
+
+
+LOGIN_LOGGER = "app.auth.routes"
+LOGIN_LOG_PREFIX = "login_outcome="
+
+
+def assert_login_outcome(caplog, expected):
+    records = [record for record in caplog.records if record.name == LOGIN_LOGGER]
+    assert len(records) == 1
+    record = records[0]
+    assert hasattr(record, "login_outcome")
+    assert record.login_outcome == expected
+    assert record.getMessage() == f"{LOGIN_LOG_PREFIX}{expected}"
+
+
+def assert_no_login_outcome(caplog):
+    records = [record for record in caplog.records if record.name == LOGIN_LOGGER]
+    assert records == []
 
 
 # ----------------------------------------------------------------------
@@ -246,6 +268,142 @@ def test_wrong_password_is_rejected(client, app):
     assert response.status_code == 200
     assert b"Invalid email or password" in response.data
     assert client.get("/student/dashboard").status_code == 302
+
+
+# ----------------------------------------------------------------------
+# Login diagnostics
+# ----------------------------------------------------------------------
+def test_login_diagnostic_user_not_found(client, caplog):
+    with caplog.at_level(logging.INFO, logger=LOGIN_LOGGER):
+        response = login(
+            client, "/login/student", "missing@example.com", "MissingPass123"
+        )
+
+    assert response.status_code == 200
+    assert b"Invalid email or password" in response.data
+    assert_login_outcome(caplog, "user_not_found")
+
+
+def test_login_diagnostic_password_mismatch(client, caplog):
+    client.post("/signup/student", data=STUDENT)
+    client.post("/logout")
+
+    with caplog.at_level(logging.INFO, logger=LOGIN_LOGGER):
+        response = login(client, "/login/student", STUDENT["email"], "WrongPassword1")
+
+    assert response.status_code == 200
+    assert b"Invalid email or password" in response.data
+    assert_login_outcome(caplog, "password_mismatch")
+
+
+def test_login_diagnostic_role_mismatch(client, caplog):
+    client.post("/signup/student", data=STUDENT)
+    client.post("/logout")
+
+    with caplog.at_level(logging.INFO, logger=LOGIN_LOGGER):
+        response = login(
+            client, "/login/admin", STUDENT["email"], STUDENT["password"]
+        )
+
+    assert response.status_code == 200
+    assert b"do not match this login page" in response.data
+    assert_login_outcome(caplog, "role_mismatch")
+
+
+@pytest.mark.parametrize(
+    ("status", "message"),
+    [
+        (AccountStatus.PENDING, b"waiting for administrator approval"),
+        (AccountStatus.REJECTED, b"was not approved"),
+        (AccountStatus.INACTIVE, b"deactivated"),
+    ],
+)
+def test_login_diagnostic_status_blocked(client, caplog, status, message):
+    teacher = make_teacher(status=status)
+
+    with caplog.at_level(logging.INFO, logger=LOGIN_LOGGER):
+        response = login(client, "/login/teacher", teacher.email, "TeacherPass123")
+
+    assert response.status_code == 200
+    assert message in response.data
+    assert_login_outcome(caplog, "status_blocked")
+
+
+def test_login_diagnostic_login_success(client, caplog):
+    client.post("/signup/student", data=STUDENT)
+    client.post("/logout")
+
+    with caplog.at_level(logging.INFO, logger=LOGIN_LOGGER):
+        response = login(client, "/login/student", STUDENT["email"], STUDENT["password"])
+
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/student/dashboard")
+    assert_login_outcome(caplog, "login_success")
+
+
+def test_login_diagnostic_ignores_get_request(client, caplog):
+    with caplog.at_level(logging.INFO, logger=LOGIN_LOGGER):
+        response = client.get("/login/student")
+
+    assert response.status_code == 200
+    assert_no_login_outcome(caplog)
+
+
+@pytest.mark.parametrize(
+    ("form_data", "error"),
+    [
+        (
+            {"email": "not-an-email", "password": "MissingPass123"},
+            b"Please enter a valid email address.",
+        ),
+        (
+            {"email": "ava@example.com", "password": ""},
+            b"Please enter your password.",
+        ),
+    ],
+)
+def test_login_diagnostic_ignores_invalid_form_submission(
+    client, caplog, form_data, error
+):
+    with caplog.at_level(logging.INFO, logger=LOGIN_LOGGER):
+        response = client.post("/login/student", data=form_data)
+
+    assert response.status_code == 200
+    assert error in response.data
+    assert_no_login_outcome(caplog)
+
+
+def test_login_diagnostic_never_logs_sensitive_values(client, app, caplog):
+    client.post("/signup/student", data=STUDENT)
+    student = User.query.filter_by(email=STUDENT["email"]).first()
+    client.post("/logout")
+
+    # Login never handles reset tokens; a sentinel keeps the leakage check
+    # meaningful without creating an unnecessary token.
+    token_marker = "SENSITIVE_TOKEN_MARKER_9d3c"
+    session_marker = "SENSITIVE_SESSION_MARKER_4f8a"
+    with client.session_transaction() as flask_session:
+        flask_session["diagnostic_marker"] = session_marker
+
+    with caplog.at_level(logging.INFO, logger=LOGIN_LOGGER):
+        response = login(client, "/login/student", STUDENT["email"], STUDENT["password"])
+
+    assert response.status_code == 302
+    assert_login_outcome(caplog, "login_success")
+
+    sensitive_values = [
+        STUDENT["email"],
+        STUDENT["password"],
+        student.password_hash,
+        token_marker,
+        session_marker,
+    ]
+    secret_key = str(app.config.get("SECRET_KEY", ""))
+    if secret_key:
+        sensitive_values.append(secret_key)
+
+    for value in sensitive_values:
+        assert value not in caplog.text
 
 
 # ----------------------------------------------------------------------

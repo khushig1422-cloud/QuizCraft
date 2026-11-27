@@ -1,5 +1,6 @@
 """Signup, login and logout routes."""
 
+import logging
 from urllib.parse import urlparse
 
 from flask import (
@@ -37,6 +38,8 @@ from .password_reset import (
     find_valid_token,
     send_reset_email,
 )
+
+logger = logging.getLogger(__name__)
 
 DASHBOARD_ENDPOINTS = {
     UserRole.STUDENT: "student.dashboard",
@@ -270,6 +273,11 @@ def admin_login():
 # ----------------------------------------------------------------------
 # Shared login logic
 # ----------------------------------------------------------------------
+def _log_login_outcome(outcome):
+    """Record one category-only login outcome; never include user data."""
+    logger.info("login_outcome=%s", outcome, extra={"login_outcome": outcome})
+
+
 def _login(expected_role):
     if current_user.is_authenticated:
         return redirect(_dashboard_url(current_user.role))
@@ -286,27 +294,35 @@ def _login(expected_role):
         email = (form.email.data or "").strip().lower()
         user = User.query.filter(func.lower(User.email) == email).first()
 
-        if user is None or not user.check_password(form.password.data):
+        if user is None:
+            _log_login_outcome("user_not_found")
+            flash("Invalid email or password. Please try again.", "danger")
+        elif not user.check_password(form.password.data):
+            _log_login_outcome("password_mismatch")
             flash("Invalid email or password. Please try again.", "danger")
         elif user.role != expected_role:
+            _log_login_outcome("role_mismatch")
             flash(
                 "Those credentials do not match this login page. "
                 "Please choose the correct account type.",
                 "danger",
             )
         elif user.status == AccountStatus.PENDING:
+            _log_login_outcome("status_blocked")
             flash(
                 "Your teacher account is still waiting for administrator approval. "
                 "You will be able to log in once it is approved.",
                 "warning",
             )
         elif user.status == AccountStatus.REJECTED:
+            _log_login_outcome("status_blocked")
             flash(
                 "Your teacher registration was not approved. "
                 "Please contact the platform administrator for help.",
                 "danger",
             )
         elif user.status != AccountStatus.ACTIVE:
+            _log_login_outcome("status_blocked")
             flash("This account has been deactivated. Please contact support.", "danger")
         else:
             # Start a clean session to avoid session-fixation issues.
@@ -314,6 +330,7 @@ def _login(expected_role):
             login_user(user, remember=form.remember.data)
             user.last_login_at = utcnow()
             db.session.commit()
+            _log_login_outcome("login_success")
 
             flash(f"Welcome back, {user.name}!", "success")
             next_url = _safe_next_url(request.args.get("next"))

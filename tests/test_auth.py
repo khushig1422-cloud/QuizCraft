@@ -4,8 +4,10 @@ import logging
 
 import pytest
 
+from app import create_app
 from app.extensions import db
 from app.models import AccountStatus, TeacherProfile, User, UserRole
+from config import ProductionConfig
 
 STUDENT = {
     "name": "Ava Student",
@@ -77,6 +79,57 @@ def assert_login_outcome(caplog, expected):
 def assert_no_login_outcome(caplog):
     records = [record for record in caplog.records if record.name == LOGIN_LOGGER]
     assert records == []
+
+
+class ProductionLoggingConfig(ProductionConfig):
+    """Production-like config with no real credentials or DB connection."""
+
+    SECRET_KEY = "pytest-only-secret-key"
+    SQLALCHEMY_DATABASE_URI = "postgresql+psycopg://localhost/quizcraft_test"
+
+
+class RecordingHandler(logging.Handler):
+    def __init__(self):
+        super().__init__(level=logging.INFO)
+        self.records = []
+
+    def emit(self, record):
+        self.records.append(record)
+
+
+# ----------------------------------------------------------------------
+# Application logging configuration
+# ----------------------------------------------------------------------
+def test_app_logger_level_uses_debug_flag(app):
+    assert app.debug is True
+    assert app.logger.level == logging.DEBUG
+
+
+def test_production_app_logger_propagates_auth_routes_info():
+    root = logging.getLogger()
+    root_level_before = root.level
+
+    application = create_app(ProductionLoggingConfig)
+    assert application.debug is False
+    assert application.logger.level == logging.INFO
+
+    routes_logger = logging.getLogger(LOGIN_LOGGER)
+    assert routes_logger.level == logging.NOTSET
+    assert routes_logger.propagate is True
+    assert routes_logger.getEffectiveLevel() == logging.INFO
+    assert routes_logger.isEnabledFor(logging.INFO)
+
+    handler = RecordingHandler()
+    application.logger.addHandler(handler)
+    try:
+        routes_logger.info(f"{LOGIN_LOG_PREFIX}user_not_found")
+    finally:
+        application.logger.removeHandler(handler)
+
+    assert len(handler.records) == 1
+    assert handler.records[0].name == LOGIN_LOGGER
+    assert handler.records[0].getMessage() == f"{LOGIN_LOG_PREFIX}user_not_found"
+    assert root.level == root_level_before
 
 
 # ----------------------------------------------------------------------

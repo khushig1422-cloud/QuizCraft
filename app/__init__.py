@@ -7,6 +7,7 @@ Importing `app` (the package) never builds a website by itself,
 which makes testing and running different configurations easy.
 """
 
+import logging
 import os
 from datetime import datetime
 
@@ -32,6 +33,7 @@ def create_app(config_class=None):
     """Create and return a configured Flask application."""
     app = Flask(__name__, instance_relative_config=True)
     app.config.from_object(config_class or get_config())
+    app.logger.setLevel(logging.DEBUG if app.debug else logging.INFO)
 
     database_uri = str(app.config.get("SQLALCHEMY_DATABASE_URI", "")).strip()
     secret_key = app.config.get("SECRET_KEY")

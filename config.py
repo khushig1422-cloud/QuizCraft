@@ -54,6 +54,19 @@ def _database_uri() -> str:
     return _normalise_database_url(url)
 
 
+def _normalise_app_env(value: str | None) -> str:
+    """Return a trimmed, lowercase environment name."""
+    return (value or "").strip().lower()
+
+
+def _running_on_render() -> bool:
+    """Detect Render's automatic environment without exposing values."""
+    render_flag = os.environ.get("RENDER", "").strip().lower()
+    return render_flag in {"1", "true", "yes", "on"} or bool(
+        os.environ.get("RENDER_SERVICE_ID", "").strip()
+    )
+
+
 class Config:
     """Settings shared by every environment."""
 
@@ -64,7 +77,7 @@ class Config:
     REMEMBER_COOKIE_HTTPONLY = True
     REMEMBER_COOKIE_SAMESITE = "Lax"
     PERMANENT_SESSION_LIFETIME = timedelta(days=7)
-    APP_ENV = os.environ.get("APP_ENV", "development").strip().lower()
+    APP_ENV = _normalise_app_env(os.environ.get("APP_ENV")) or "development"
     IS_PRODUCTION = False
 
     # --- CSRF -----------------------------------------------------
@@ -168,6 +181,21 @@ config_by_name = {
 
 
 def get_config(name: str | None = None):
-    """Return the config class for the given environment name."""
-    env = (name or os.environ.get("APP_ENV") or "development").lower()
-    return config_by_name.get(env, DevelopmentConfig)
+    """Return the config class for the environment name.
+
+    APP_ENV is trimmed and lowercased. Unknown values fail closed. On Render,
+    a missing APP_ENV also fails closed; local development keeps its default.
+    """
+    raw_value = name if name is not None else os.environ.get("APP_ENV")
+    env = _normalise_app_env(raw_value)
+
+    if env not in config_by_name:
+        if env or _running_on_render():
+            allowed = ", ".join(config_by_name)
+            raise RuntimeError(
+                f"APP_ENV must be one of: {allowed}. Set APP_ENV=production "
+                "on Render."
+            )
+        env = "development"
+
+    return config_by_name[env]

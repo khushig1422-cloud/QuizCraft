@@ -175,7 +175,7 @@ values directly in Render. Never print them.
 
 | Variable | Required | Meaning |
 |---|---:|---|
-| `APP_ENV` | yes | Must be `production`. |
+| `APP_ENV` | yes | Must be `production` (case/whitespace are normalized; required on Render). |
 | `FLASK_DEBUG` | yes | Must be `0`. |
 | `SECRET_KEY` | yes | Long random value; generate locally with `python -c "import secrets; print(secrets.token_hex(32))"`. |
 | `DATABASE_URL` | yes | Neon pooled PostgreSQL URL with `sslmode=require`. |
@@ -187,6 +187,10 @@ values directly in Render. Never print them.
 | `PYTHONUNBUFFERED` | yes | `1`. |
 
 Generate `SECRET_KEY` locally but do not paste it into chat or commit it.
+
+Render supplies `RENDER`, `RENDER_SERVICE_ID` and `PORT` automatically; do not
+add them manually. If `APP_ENV` is missing or invalid on Render, startup now
+fails closed instead of silently using development/SQLite settings.
 
 ---
 
@@ -234,7 +238,7 @@ the remote and push. Do not push until you have reviewed `git status --short`.
    - **Start Command**
 
      ```bash
-     python -m flask --app "app:create_app" db upgrade && gunicorn --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120 wsgi:application
+     python -m flask --app "app:create_app" db upgrade && gunicorn --bind 0.0.0.0:${PORT:-10000} --workers 1 --threads 4 --timeout 120 wsgi:application
      ```
 
    - **Health Check Path**

@@ -33,22 +33,33 @@ def create_app(config_class=None):
     app = Flask(__name__, instance_relative_config=True)
     app.config.from_object(config_class or get_config())
 
-    database_uri = str(app.config.get("SQLALCHEMY_DATABASE_URI", ""))
+    database_uri = str(app.config.get("SQLALCHEMY_DATABASE_URI", "")).strip()
+    secret_key = app.config.get("SECRET_KEY")
+    secret_key_is_usable = (
+        isinstance(secret_key, str)
+        and bool(secret_key.strip())
+        and secret_key.strip() not in _INSECURE_SECRETS
+    )
 
     # A deployed site must never fall back to the development secret: that
     # would let anyone who knows the default forge login sessions.
     if app.config.get("IS_PRODUCTION"):
-        if app.config.get("SECRET_KEY") in _INSECURE_SECRETS:
+        if not secret_key_is_usable:
             raise RuntimeError(
                 "SECRET_KEY must be set to a long random value before running "
                 "in production. Generate one with: python -c \"import secrets; "
                 "print(secrets.token_hex(32))\""
             )
-        if database_uri.startswith("sqlite:"):
+        if not database_uri or database_uri.startswith("sqlite:"):
             raise RuntimeError(
                 "Production must use a PostgreSQL DATABASE_URL. SQLite is "
                 "only for local development and would be lost on Render's "
                 "ephemeral filesystem."
+            )
+        if not database_uri.lower().startswith("postgresql+psycopg://"):
+            raise RuntimeError(
+                "Production DATABASE_URL must be a PostgreSQL URL. The app "
+                "normalises postgres:// and postgresql:// URLs automatically."
             )
         # The host terminates HTTPS and forwards the original scheme. ProxyFix
         # lets Flask build correct https:// links and set secure cookies.
